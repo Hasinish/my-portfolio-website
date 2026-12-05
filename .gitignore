@@ -1,0 +1,17 @@
+# Sensitive personal memory (NEVER commit)
+memory/personal_info.md
+
+# Environment & secrets
+.env
+.env.*
+
+# Dependencies & build outputs
+node_modules/
+dist/
+build/
+.next/
+out/
+
+# OS & editor files
+.DS_Store
+Thumbs.db
