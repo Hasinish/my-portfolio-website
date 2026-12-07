@@ -11,7 +11,10 @@ dist/
 build/
 .next/
 out/
+*.tsbuildinfo
 
 # OS & editor files
 .DS_Store
 Thumbs.db
+
+.vercel
