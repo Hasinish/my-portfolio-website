@@ -17,7 +17,7 @@ export const OS_PROFILE = {
   name: "Hasin Ishrak",
   degree: "BSc in Computer Science & Technology",
   institution: "BRAC University (2022–2026, Graduated Fall 2026)",
-  cgpa: "3.99 / 4.00 · Highest Distinction (120 credits)",
+  cgpa: "3.99 / 4.00 · Highest Distinction",
   location: "Dhaka & Cumilla, Bangladesh",
   email: "hasinishrak2015@gmail.com",
   github: "https://github.com/Hasinish",

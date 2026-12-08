@@ -179,7 +179,7 @@ export function RetroOsDesktop({
         className={`flex shrink-0 items-center justify-between ${
           compactTaskbar
             ? "h-8 px-[4.5%] pb-1 pt-0.5"
-            : "h-14 px-[5%] pb-5 pt-1.5"
+            : "h-16 px-[5%] pb-6 pt-1"
         } ${
           isWin98
             ? "border-t-2 border-t-[#ffffff] bg-[#c0c0c0] text-[#000000]"

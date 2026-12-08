@@ -215,7 +215,7 @@ export function RetroCrtScene() {
               <feDisplacementMap
                 in="SourceGraphic"
                 in2="barrelMap"
-                scale={26}
+                scale={36}
                 xChannelSelector="R"
                 yChannelSelector="G"
               />
@@ -562,15 +562,16 @@ export function RetroCrtScene() {
               <div
                 className="absolute overflow-hidden"
                 style={{
-                  right: "30.62%",
-                  bottom: "77.04%",
-                  width: "58.33%",
-                  height: "67.41%",
+                  right: "29.4%",
+                  bottom: "76.2%",
+                  width: "59.0%",
+                  height: "68.2%",
                   transform: "scale(2.304)",
                   transformOrigin: "bottom right",
+                  filter: barrelMapUrl && !reducedMotion ? "url(#crt-barrel)" : undefined,
                 }}
               >
-                <RetroOsDesktop manager={osManager} interactive={false} isBooting={isBooting} theme={osTheme} compactTaskbar />
+                <RetroOsDesktop manager={osManager} interactive={false} isBooting={isBooting} theme={osTheme} />
               </div>
               <img
                 src="/crt/power-off-normal.png"
@@ -659,15 +660,16 @@ export function RetroCrtScene() {
               <div
                 className="absolute overflow-hidden"
                 style={{
-                  left: "31.77%",
-                  bottom: "76.67%",
-                  width: "58.33%",
-                  height: "67.41%",
+                  left: "30.4%",
+                  bottom: "76.1%",
+                  width: "59.6%",
+                  height: "68.2%",
                   transform: "scale(2.304)",
                   transformOrigin: "bottom left",
+                  filter: barrelMapUrl && !reducedMotion ? "url(#crt-barrel)" : undefined,
                 }}
               >
-                <RetroOsDesktop manager={osManager} interactive={false} isBooting={isBooting} theme={osTheme} compactTaskbar />
+                <RetroOsDesktop manager={osManager} interactive={false} isBooting={isBooting} theme={osTheme} />
               </div>
               <img
                 src="/crt/brightness-normal.png"
