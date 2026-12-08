@@ -107,7 +107,7 @@ export const OS_PROJECTS: OsProject[] = [
     ],
     stack: ["React 19", "TypeScript", "Vite", "Tailwind CSS", "Framer Motion"],
     repo: "https://github.com/Hasinish/arcade-architects-website",
-    demo: "https://arcade-architects-website.vercel.app",
+    demo: "https://arcadearchitects.vercel.app",
   },
   {
     id: "robot-car",
