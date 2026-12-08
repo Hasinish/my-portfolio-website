@@ -77,6 +77,7 @@ export const OS_PROJECTS: OsProject[] = [
       "Task-private residual bottleneck adapters + PCGrad (44,000+ opposing gradients resolved)",
     ],
     stack: ["Python", "PyTorch", "ResNet-18", "RT-DETR", "SAM", "PCGrad"],
+    repo: "https://github.com/Hasinish/cattle-health-monitoring-multi-task-model",
   },
   {
     id: "bdbbq",
