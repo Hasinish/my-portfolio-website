@@ -3,20 +3,20 @@
 ## Active Goals & Todo
 - [x] Create project folder `my-portfolio-website`
 - [x] Initialize Git repository, set `main` branch, add remote `origin`, and push initial commit
-- [x] Build and deploy clean placeholder portfolio (`index.html`) to Vercel for urgent job application
-- [x] Decide tech stack and design direction for the full v2 portfolio website (`Systems in Motion` Engineering Atlas)
-- [x] Implement Next.js 15 + React 19 + TypeScript + Tailwind CSS v4 + Three.js (`@react-three/fiber` + `@react-three/drei`) + Framer Motion v2 portfolio
-- [x] Build interactive 3D Engineering System Map with dynamic import, reduced-motion support, mobile tuning, and 2D SVG fallback
-- [x] Build all 8 main sections and all 6 `/work/[slug]` case study routes
-- [ ] Run live browser & responsive QA verification across breakpoints before user authorizes commit/deploy
+- [x] Inspect Photoshop retro CRT assets in `Resources/` (14 opaque `1920x1080` PNGs) and copy to `public/crt/`
+- [x] Extract pixel-perfect curved CRT glass masks (`screen-full.png`, `screen-monitor.png`, `screen-power.png`, `screen-brightness.png`)
+- [x] Implement interactive Retro CRT Computer (`RetroCrtScene.tsx`) with `full`, `monitor` focus view, `power` close-up, and `brightness` close-up
+- [x] Implement minimal black-and-white Retro OS UI (`RetroOsDesktop.tsx`, `RetroWindow.tsx`, `PixelIcons.tsx`, `OsApps.tsx`) clipped inside the CRT screen masks
+- [x] Add optical CRT barrel distortion (`#crt-barrel` SVG displacement filter), real Photoshop glass glare (`mix-blend-screen`), centered Windows-style boot screen (`3.2s`), bottom taskbar, and Windows 98 color theme toggle on the Brightness button
+- [x] Push to GitHub and deploy live to `https://hasinishrak.vercel.app`
 
 ## Last Session (Convo 8b34eff0-4195-4a55-b6dd-eefce0eb270f)
-- Chose Next.js 15 App Router + TypeScript + Tailwind CSS v4 + Three.js (`@react-three/fiber` v9 + `@react-three/drei` v10) + Framer Motion + Lucide React
-- Established the `Systems in Motion` dark graphite/slate palette (`#0B0E12`, `#121820`, `#19222C`, `#F2F0E9`, `#A0A8B2`, `#FF765E`, `#8DD8D0`) with `Space Grotesk` + `IBM Plex Mono`
-- Downloaded verified Aether Goals screenshots from `Hasinish/Aether-Goals` and built clearly labeled SVG technical schematics for the other 5 projects
-- Built the procedural 3D `EngineeringMap` with 6 discipline-specific nodes, instanced spatial points, curved filaments, pointer parallax, and keyboard-accessible node HUD
-- Implemented all sections (`Hero`, `AchievementStrip`, `SelectedWork`, `Research`, `About`, `Skills`, `Experience`, `Contact`) and all 6 `/work/[slug]` static case-study routes
+- Wired all 14 CRT assets across 4 viewpoints (`full`, `monitor`, `power`, `brightness`) with `500ms` crossfade transitions and zero yellow sidebars on close-ups
+- Built monochrome `HASIN.OS` desktop inside the CRT screen using `Silkscreen` + `IBM Plex Mono`:
+  - Top inverted monochrome status bar with `[Desk]` exit, open/minimized window tabs, and live `HH:MM` clock
+  - 6 pixel-icon desktop apps: `About`, `Projects`, `Skills`, `Resume` (with `.txt` download), `Contact`, and interactive `Terminal` (`help`, `about`, `projects`, `skills`, `resume`, `contact`, `open <app>`, `whoami`, `date`, `clear`)
+  - Draggable, focusable, minimizable, closable monochrome windows bounded inside the CRT screen
 
 ## Current Blockers & Notes
-- Do not commit `memory/personal_info.md`, push to GitHub, or deploy to Vercel without explicit user authorization.
-- `hasinishrak.vercel.app` currently serves the earlier static placeholder until user authorizes deploying v2.
+- All 14 `Resources/*.png` assets are opaque `1920x1080` (`Format24bppRgb`); CRT masks are pixel-extracted transparent PNGs.
+- Do not commit, push, or deploy without explicit user authorization.
