@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
+import { useOsWindowManager } from "@/hooks/useOsWindowManager";
 import { RetroOsDesktop } from "@/components/os/RetroOsDesktop";
 import type { OsTheme } from "@/components/os/RetroWindow";
 
@@ -33,6 +34,7 @@ const CAMERA_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
 export function RetroCrtScene() {
   const reducedMotion = useReducedMotion();
+  const osManager = useOsWindowManager();
   const [viewMode, setViewMode] = useState<ViewMode>("full");
   const [isPoweredOn, setIsPoweredOn] = useState(false);
   const [isBooting, setIsBooting] = useState(false);
@@ -61,10 +63,9 @@ export function RetroCrtScene() {
       const ny = (y / (size - 1)) * 2 - 1;
       for (let x = 0; x < size; x += 1) {
         const nx = (x / (size - 1)) * 2 - 1;
-        const r2 = nx * nx + ny * ny;
-        // Convex barrel curve: bows center edges outward, pulls corners inward
-        const dx = nx * (r2 - 0.95) * 0.24;
-        const dy = ny * (r2 - 0.95) * 0.24;
+        // Smooth parabolic CRT tube curvature (bows edges gently outward without corner kinks)
+        const dx = nx * (-0.12 + 0.22 * ny * ny);
+        const dy = ny * (-0.14 + 0.24 * nx * nx);
         const r = Math.max(0, Math.min(255, Math.round((0.5 + dx) * 255)));
         const g = Math.max(0, Math.min(255, Math.round((0.5 + dy) * 255)));
         const idx = (y * size + x) * 4;
@@ -214,7 +215,7 @@ export function RetroCrtScene() {
               <feDisplacementMap
                 in="SourceGraphic"
                 in2="barrelMap"
-                scale={22}
+                scale={26}
                 xChannelSelector="R"
                 yChannelSelector="G"
               />
@@ -257,11 +258,13 @@ export function RetroCrtScene() {
               style={{
                 left: "31.56%",
                 top: "13.33%",
-                width: "35.42%",
-                height: "44.63%",
+                width: "58.33%",
+                height: "67.41%",
+                transform: "scale(0.6072, 0.662)",
+                transformOrigin: "top left",
               }}
             >
-              <RetroOsDesktop interactive={false} isBooting={isBooting} />
+              <RetroOsDesktop manager={osManager} interactive={false} isBooting={isBooting} theme={osTheme} compactTaskbar />
             </div>
             {/* Real CRT glass glare + subtle curved tube vignette & scanlines */}
             <img
@@ -370,9 +373,12 @@ export function RetroCrtScene() {
                 setViewMode("full");
               }
             }}
-            className="pointer-events-auto absolute inset-0 flex items-center justify-center bg-[#FDD403]"
+            className="pointer-events-auto absolute inset-0 flex items-center justify-center overflow-hidden bg-[#FDD403]"
           >
-            <div className="relative aspect-video w-[min(100vw,calc(100dvh*16/9))] shrink-0 overflow-hidden bg-[#FDD403]">
+            <div
+              className="relative aspect-video w-[min(100vw,calc(100dvh*16/9))] shrink-0 scale-[1.05] overflow-hidden bg-[#FDD403]"
+              style={{ transformOrigin: "50% 48%" }}
+            >
               <img
                 src={monitorSrc}
                 alt="Focused view of CRT monitor"
@@ -399,14 +405,15 @@ export function RetroCrtScene() {
                 <div
                   className="absolute overflow-hidden"
                   style={{
-                    left: "20.31%",
-                    top: "10%",
-                    width: "58.33%",
-                    height: "67.41%",
+                    left: "19.7%",
+                    top: "9.4%",
+                    width: "59.6%",
+                    height: "68.7%",
                     filter: barrelMapUrl && !reducedMotion ? "url(#crt-barrel)" : undefined,
                   }}
                 >
                   <RetroOsDesktop
+                    manager={osManager}
                     interactive={isPoweredOn && !isBooting}
                     isBooting={isBooting}
                     theme={osTheme}
@@ -555,13 +562,15 @@ export function RetroCrtScene() {
               <div
                 className="absolute overflow-hidden"
                 style={{
-                  left: "-65.0%",
-                  top: "-132.0%",
-                  width: "134.4%",
-                  height: "155.0%",
+                  right: "30.62%",
+                  bottom: "77.04%",
+                  width: "58.33%",
+                  height: "67.41%",
+                  transform: "scale(2.304)",
+                  transformOrigin: "bottom right",
                 }}
               >
-                <RetroOsDesktop interactive={false} isBooting={isBooting} theme={osTheme} />
+                <RetroOsDesktop manager={osManager} interactive={false} isBooting={isBooting} theme={osTheme} compactTaskbar />
               </div>
               <img
                 src="/crt/power-off-normal.png"
@@ -651,12 +660,14 @@ export function RetroCrtScene() {
                 className="absolute overflow-hidden"
                 style={{
                   left: "31.77%",
-                  top: "-131.7%",
-                  width: "134.4%",
-                  height: "155.0%",
+                  bottom: "76.67%",
+                  width: "58.33%",
+                  height: "67.41%",
+                  transform: "scale(2.304)",
+                  transformOrigin: "bottom left",
                 }}
               >
-                <RetroOsDesktop interactive={false} isBooting={isBooting} theme={osTheme} />
+                <RetroOsDesktop manager={osManager} interactive={false} isBooting={isBooting} theme={osTheme} compactTaskbar />
               </div>
               <img
                 src="/crt/brightness-normal.png"

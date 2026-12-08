@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
-import type { OsAppId } from "@/data/osData";
+import { DESKTOP_APPS, type OsWindowManager } from "@/hooks/useOsWindowManager";
 import { PixelIcon } from "./PixelIcons";
 import { RetroWindow, type OsTheme } from "./RetroWindow";
 import {
@@ -14,57 +14,32 @@ import {
   TerminalApp,
 } from "./apps/OsApps";
 
-interface WindowState {
-  id: OsAppId;
-  title: string;
-  isOpen: boolean;
-  isMinimized: boolean;
-  x: number;
-  y: number;
-  width: number;
-  height: number;
-  zIndex: number;
-}
-
-const DESKTOP_APPS: {
-  id: OsAppId;
-  label: string;
-  title: string;
-  defaultRect: { x: number; y: number; width: number; height: number };
-}[] = [
-  { id: "about", label: "About", title: "ABOUT.TXT", defaultRect: { x: 18, y: 6, width: 64, height: 74 } },
-  { id: "projects", label: "Projects", title: "PROJECTS.DIR", defaultRect: { x: 15, y: 8, width: 74, height: 78 } },
-  { id: "skills", label: "Skills", title: "SKILLS.SYS", defaultRect: { x: 20, y: 10, width: 64, height: 74 } },
-  { id: "resume", label: "Resume", title: "RESUME.DOC", defaultRect: { x: 18, y: 7, width: 68, height: 78 } },
-  { id: "contact", label: "Contact", title: "CONTACT.CFG", defaultRect: { x: 22, y: 11, width: 62, height: 70 } },
-  { id: "terminal", label: "Terminal", title: "TERM.EXE", defaultRect: { x: 17, y: 9, width: 70, height: 74 } },
-];
-
 interface RetroOsDesktopProps {
+  manager: OsWindowManager;
   interactive?: boolean;
   isBooting?: boolean;
   theme?: OsTheme;
+  compactTaskbar?: boolean;
   onExitMonitor?: () => void;
 }
 
 export function RetroOsDesktop({
+  manager,
   interactive = true,
   isBooting = false,
   theme = "mono",
+  compactTaskbar = false,
   onExitMonitor,
 }: RetroOsDesktopProps) {
-  const [windows, setWindows] = useState<WindowState[]>(() =>
-    DESKTOP_APPS.map((app, index) => ({
-      id: app.id,
-      title: app.title,
-      isOpen: app.id === "about",
-      isMinimized: false,
-      ...app.defaultRect,
-      zIndex: index + 10,
-    }))
-  );
-  const [focusedId, setFocusedId] = useState<OsAppId>("about");
-  const [topZ, setTopZ] = useState(20);
+  const {
+    windows,
+    focusedId,
+    openOrFocusApp,
+    focusWindow,
+    moveWindow,
+    minimizeWindow,
+    closeWindow,
+  } = manager;
   const [clock, setClock] = useState("12:00");
 
   useEffect(() => {
@@ -78,43 +53,6 @@ export function RetroOsDesktop({
     const id = window.setInterval(updateClock, 30000);
     return () => window.clearInterval(id);
   }, []);
-
-  const openOrFocusApp = (id: OsAppId) => {
-    if (!interactive) return;
-    const nextZ = topZ + 1;
-    setTopZ(nextZ);
-    setFocusedId(id);
-    setWindows((prev) =>
-      prev.map((w) =>
-        w.id === id ? { ...w, isOpen: true, isMinimized: false, zIndex: nextZ } : w
-      )
-    );
-  };
-
-  const focusWindow = (id: OsAppId) => {
-    const nextZ = topZ + 1;
-    setTopZ(nextZ);
-    setFocusedId(id);
-    setWindows((prev) =>
-      prev.map((w) => (w.id === id ? { ...w, zIndex: nextZ } : w))
-    );
-  };
-
-  const moveWindow = (id: OsAppId, x: number, y: number) => {
-    setWindows((prev) => prev.map((w) => (w.id === id ? { ...w, x, y } : w)));
-  };
-
-  const minimizeWindow = (id: OsAppId) => {
-    setWindows((prev) =>
-      prev.map((w) => (w.id === id ? { ...w, isMinimized: true } : w))
-    );
-  };
-
-  const closeWindow = (id: OsAppId) => {
-    setWindows((prev) =>
-      prev.map((w) => (w.id === id ? { ...w, isOpen: false, isMinimized: false } : w))
-    );
-  };
 
   const openWindows = windows.filter((w) => w.isOpen);
   const isWin98 = theme === "win98";
@@ -149,7 +87,7 @@ export function RetroOsDesktop({
 
   return (
     <div
-      className={`flex h-full w-full flex-col px-[2.4%] pb-[2.6%] pt-[2.8%] ${
+      className={`flex h-full w-full flex-col ${
         isWin98 ? "bg-[#008080] text-[#ffffff]" : "bg-[#0d0d0d] text-[#f2f2f2]"
       } ${interactive ? "pointer-events-auto" : "pointer-events-none"}`}
       style={
@@ -162,7 +100,7 @@ export function RetroOsDesktop({
       }
     >
       {/* Desktop Workspace */}
-      <div className="relative min-h-0 flex-1 overflow-hidden p-3">
+      <div className="relative min-h-0 flex-1 overflow-hidden px-[4%] pb-3 pt-[4%]">
         {/* 6 Desktop Icons */}
         <div
           className="flex flex-col flex-wrap gap-3 sm:gap-4"
@@ -174,7 +112,7 @@ export function RetroOsDesktop({
               <button
                 key={app.id}
                 type="button"
-                onClick={() => openOrFocusApp(app.id)}
+                onClick={() => interactive && openOrFocusApp(app.id)}
                 className={`group flex w-16 cursor-pointer flex-col items-center gap-1 p-1 text-center focus-visible:outline-1 focus-visible:outline-white ${
                   isSelected ? "text-white" : "text-[#e5e5e5]"
                 }`}
@@ -204,45 +142,48 @@ export function RetroOsDesktop({
           })}
         </div>
 
-        {/* Open Windows */}
-        {interactive &&
-          windows
-            .filter((w) => w.isOpen && !w.isMinimized)
-            .map((win) => (
-              <RetroWindow
-                key={win.id}
-                id={win.id}
-                title={win.title}
-                theme={theme}
-                x={win.x}
-                y={win.y}
-                width={win.width}
-                height={win.height}
-                zIndex={win.zIndex}
-                isFocused={focusedId === win.id}
-                onFocus={() => focusWindow(win.id)}
-                onMove={(x, y) => moveWindow(win.id, x, y)}
-                onMinimize={() => minimizeWindow(win.id)}
-                onClose={() => closeWindow(win.id)}
-              >
-                {win.id === "about" && <AboutApp theme={theme} />}
-                {win.id === "projects" && <ProjectsApp theme={theme} />}
-                {win.id === "skills" && <SkillsApp theme={theme} />}
-                {win.id === "resume" && <ResumeApp theme={theme} />}
-                {win.id === "contact" && <ContactApp theme={theme} />}
-                {win.id === "terminal" && (
-                  <TerminalApp theme={theme} onOpenApp={openOrFocusApp} />
-                )}
-              </RetroWindow>
-            ))}
+        {/* Open Windows (rendered in all views so full, monitor, and close-ups match 1:1) */}
+        {windows
+          .filter((w) => w.isOpen && !w.isMinimized)
+          .map((win) => (
+            <RetroWindow
+              key={win.id}
+              id={win.id}
+              title={win.title}
+              theme={theme}
+              x={win.x}
+              y={win.y}
+              width={win.width}
+              height={win.height}
+              zIndex={win.zIndex}
+              isFocused={focusedId === win.id}
+              onFocus={() => interactive && focusWindow(win.id)}
+              onMove={(x, y) => interactive && moveWindow(win.id, x, y)}
+              onMinimize={() => interactive && minimizeWindow(win.id)}
+              onClose={() => interactive && closeWindow(win.id)}
+            >
+              {win.id === "about" && <AboutApp theme={theme} />}
+              {win.id === "projects" && <ProjectsApp theme={theme} />}
+              {win.id === "skills" && <SkillsApp theme={theme} />}
+              {win.id === "resume" && <ResumeApp theme={theme} />}
+              {win.id === "contact" && <ContactApp theme={theme} />}
+              {win.id === "terminal" && (
+                <TerminalApp theme={theme} onOpenApp={openOrFocusApp} />
+              )}
+            </RetroWindow>
+          ))}
       </div>
 
       {/* Bottom Taskbar */}
       <footer
-        className={`flex h-8 shrink-0 items-center justify-between px-2 ${
+        className={`flex shrink-0 items-center justify-between ${
+          compactTaskbar
+            ? "h-8 px-[4.5%] pb-1 pt-0.5"
+            : "h-14 px-[5%] pb-5 pt-1.5"
+        } ${
           isWin98
-            ? "border-t-2 border-t-[#ffffff] border-x border-b border-[#808080] bg-[#c0c0c0] text-[#000000]"
-            : "border border-[#e5e5e5] bg-[#f2f2f2] text-[#0d0d0d]"
+            ? "border-t-2 border-t-[#ffffff] bg-[#c0c0c0] text-[#000000]"
+            : "border-t border-[#e5e5e5] bg-[#f2f2f2] text-[#0d0d0d]"
         }`}
       >
         <div className="flex min-w-0 items-center gap-1.5 overflow-x-auto">
@@ -270,28 +211,27 @@ export function RetroOsDesktop({
             </button>
           ) : null}
 
-          {interactive &&
-            openWindows.map((win) => {
-              const activeTask = !win.isMinimized && focusedId === win.id;
-              return (
-                <button
-                  key={win.id}
-                  type="button"
-                  onClick={() => openOrFocusApp(win.id)}
-                  className={`hidden shrink-0 cursor-pointer border px-2 py-0.5 font-[family-name:var(--font-ibm-plex-mono)] text-[9px] sm:inline-block ${
-                    isWin98
-                      ? activeTask
-                        ? "border-t-[#404040] border-l-[#404040] border-r-[#ffffff] border-b-[#ffffff] bg-[#dcdcdc] font-semibold text-[#000000]"
-                        : "border-t-[#ffffff] border-l-[#ffffff] border-r-[#404040] border-b-[#404040] bg-[#c0c0c0] text-[#000000]"
-                      : activeTask
-                        ? "border-[#0d0d0d] bg-[#0d0d0d] text-[#f2f2f2]"
-                        : "border-[#525252] bg-transparent text-[#0d0d0d]"
-                  }`}
-                >
-                  {win.title}
-                </button>
-              );
-            })}
+          {openWindows.map((win) => {
+            const activeTask = !win.isMinimized && focusedId === win.id;
+            return (
+              <button
+                key={win.id}
+                type="button"
+                onClick={() => interactive && openOrFocusApp(win.id)}
+                className={`hidden shrink-0 cursor-pointer border px-2 py-0.5 font-[family-name:var(--font-ibm-plex-mono)] text-[9px] sm:inline-block ${
+                  isWin98
+                    ? activeTask
+                      ? "border-t-[#404040] border-l-[#404040] border-r-[#ffffff] border-b-[#ffffff] bg-[#dcdcdc] font-semibold text-[#000000]"
+                      : "border-t-[#ffffff] border-l-[#ffffff] border-r-[#404040] border-b-[#404040] bg-[#c0c0c0] text-[#000000]"
+                    : activeTask
+                      ? "border-[#0d0d0d] bg-[#0d0d0d] text-[#f2f2f2]"
+                      : "border-[#525252] bg-transparent text-[#0d0d0d]"
+                }`}
+              >
+                {win.title}
+              </button>
+            );
+          })}
         </div>
 
         <div
