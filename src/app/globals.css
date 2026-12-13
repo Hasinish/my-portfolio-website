@@ -1,7 +1,19 @@
 @import "tailwindcss";
 
+:root {
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
 * {
   box-sizing: border-box;
+}
+
+html {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+  overscroll-behavior: none;
 }
 
 html,
@@ -11,24 +23,127 @@ body {
   height: 100%;
   background-color: #fdd403;
   overflow: hidden;
+  overscroll-behavior: none;
+}
+
+button,
+a,
+[role="button"] {
+  touch-action: manipulation;
+}
+
+button,
+[role="button"] {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+@media (pointer: coarse) {
+  input,
+  textarea,
+  select {
+    font-size: 16px;
+  }
+}
+
+/* Tactile beige hardware plastic & keycap surfaces */
+.crt-chassis {
+  background: linear-gradient(168deg, #f0e7d2 0%, #e2d5b7 48%, #cfc09d 100%);
+  box-shadow:
+    inset 0 2px 2px rgba(255, 253, 245, 0.85),
+    inset 0 -3px 6px rgba(96, 82, 52, 0.36),
+    inset 2px 0 3px rgba(255, 252, 240, 0.45),
+    inset -2px 0 4px rgba(105, 91, 60, 0.28),
+    0 16px 36px rgba(92, 74, 0, 0.3),
+    0 2px 6px rgba(72, 56, 0, 0.22);
+}
+
+.crt-recess {
+  background: linear-gradient(180deg, #a79979 0%, #c6b896 100%);
+  box-shadow:
+    inset 0 3px 7px rgba(52, 43, 25, 0.55),
+    inset 0 -1px 2px rgba(255, 251, 240, 0.65);
+}
+
+.crt-keycap {
+  background: linear-gradient(180deg, #f3ecda 0%, #e1d5b8 100%);
+  border: 1px solid #a89a7a;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 3px 0 #9f9070,
+    0 4px 6px rgba(64, 52, 28, 0.26);
+  transition:
+    transform 110ms var(--ease-out),
+    box-shadow 110ms var(--ease-out),
+    background 150ms ease;
+}
+
+.crt-keycap:active {
+  transform: translateY(2px) scale(0.98);
+  box-shadow:
+    inset 0 1px 2px rgba(72, 60, 34, 0.3),
+    0 1px 0 #9f9070,
+    0 1px 2px rgba(64, 52, 28, 0.2);
+}
+
+.crt-keycap[data-active="true"] {
+  background: linear-gradient(180deg, #e7dcc1 0%, #d7c9a6 100%);
+  transform: translateY(1.5px);
+  box-shadow:
+    inset 0 1px 2px rgba(72, 60, 34, 0.28),
+    0 1.5px 0 #9f9070,
+    0 2px 3px rgba(64, 52, 28, 0.18);
+}
+
+.crt-hw-btn {
+  background: linear-gradient(180deg, #ece3cc 0%, #d8caa9 100%);
+  border: 1px solid #9c8d6d;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    0 2.5px 0 #8d7e5f,
+    0 3px 5px rgba(58, 47, 24, 0.25);
+  transition:
+    transform 100ms var(--ease-out),
+    box-shadow 100ms var(--ease-out);
+}
+
+.crt-hw-btn:active {
+  transform: translateY(2px) scale(0.96);
+  box-shadow:
+    inset 0 1px 2px rgba(58, 47, 24, 0.38),
+    0 0.5px 0 #8d7e5f;
+}
+
+.crt-screen-glass {
+  box-shadow:
+    inset 0 0 28px rgba(0, 0, 0, 0.72),
+    inset 0 2px 8px rgba(0, 0, 0, 0.88);
 }
 
 /* Monochrome CRT window scrollbars */
 ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 6px;
+  height: 6px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #111111;
-  border-left: 1px solid #333333;
+  background: transparent;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #525252;
-  border: 1px solid #111111;
+  background: rgba(140, 140, 140, 0.35);
 }
 
-::-webkit-scrollbar-thumb:hover {
-  background: #e5e5e5;
+@media (hover: hover) and (pointer: fine) {
+  ::-webkit-scrollbar-thumb:hover {
+    background: rgba(229, 229, 229, 0.75);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .crt-keycap,
+  .crt-hw-btn {
+    transition: none;
+  }
 }

@@ -20,6 +20,8 @@ export const viewport: Viewport = {
   themeColor: "#FDD403",
   width: "device-width",
   initialScale: 1,
+  viewportFit: "cover",
+  interactiveWidget: "resizes-content",
 };
 
 export const metadata: Metadata = {
