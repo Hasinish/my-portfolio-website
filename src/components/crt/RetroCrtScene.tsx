@@ -5,6 +5,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { useOsWindowManager } from "@/hooks/useOsWindowManager";
 import { RetroOsDesktop } from "@/components/os/RetroOsDesktop";
+import { MobilePortfolioApp } from "@/components/os/MobilePortfolioApp";
 import type { OsTheme } from "@/components/os/RetroWindow";
 
 type ViewMode = "full" | "monitor" | "power" | "brightness";
@@ -213,21 +214,7 @@ export function RetroCrtScene() {
   const screenTransitionDuration = reducedMotion ? 0.01 : 0.08;
 
   if (isMobilePortrait && !forceCrtOnMobile) {
-    return (
-      <main className="relative flex h-dvh w-screen items-center justify-center overflow-hidden bg-[#FDD403] p-2.5 select-none">
-        <div className="h-full w-full overflow-hidden rounded-xl border-[6px] border-[#292723] shadow-[0_14px_40px_rgba(0,0,0,0.28)]">
-          <RetroOsDesktop
-            manager={osManager}
-            interactive
-            isBooting={false}
-            theme={osTheme}
-            mobileLayout
-            onToggleTheme={toggleOsTheme}
-            onExitMonitor={() => setForceCrtOnMobile(true)}
-          />
-        </div>
-      </main>
-    );
+    return <MobilePortfolioApp onShowCrt={() => setForceCrtOnMobile(true)} />;
   }
 
   return (
