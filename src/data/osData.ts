@@ -63,6 +63,7 @@ export const OS_PROJECTS: OsProject[] = [
     ],
     stack: ["MERN", "Socket.io", "WebRTC", "Docker", "Java", "C++", "Python", "Rust"],
     repo: "https://github.com/Hasinish/fusionboard",
+    demo: "https://fusionboard.vercel.app",
   },
   {
     id: "cattle-mtl",

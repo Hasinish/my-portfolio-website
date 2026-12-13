@@ -42,6 +42,8 @@ export function RetroCrtScene() {
   const [powerPressed, setPowerPressed] = useState(false);
   const [brightnessPressed, setBrightnessPressed] = useState(false);
   const [isTouchDevice, setIsTouchDevice] = useState(false);
+  const [isMobilePortrait, setIsMobilePortrait] = useState(false);
+  const [forceCrtOnMobile, setForceCrtOnMobile] = useState(false);
 
   const powerTimersRef = useRef<number[]>([]);
   const brightnessTimerRef = useRef<number | null>(null);
@@ -87,13 +89,23 @@ export function RetroCrtScene() {
     });
   }, [reducedMotion]);
 
-  // Detect coarse pointer for touch-friendly UX
+  // Detect coarse pointer & portrait mobile viewport for touch-friendly UX
   useEffect(() => {
     const mq = window.matchMedia("(pointer: coarse)");
     setIsTouchDevice(mq.matches);
     const onChange = (e: MediaQueryListEvent) => setIsTouchDevice(e.matches);
     mq.addEventListener("change", onChange);
-    return () => mq.removeEventListener("change", onChange);
+
+    const checkMobile = () => {
+      setIsMobilePortrait(window.innerWidth < 768 && window.innerHeight > window.innerWidth);
+    };
+    checkMobile();
+    window.addEventListener("resize", checkMobile);
+
+    return () => {
+      mq.removeEventListener("change", checkMobile);
+      window.removeEventListener("resize", checkMobile);
+    };
   }, []);
 
   // Escape key returns to full scene
@@ -199,6 +211,24 @@ export function RetroCrtScene() {
 
   const transitionDuration = reducedMotion ? 0.01 : 0.5;
   const screenTransitionDuration = reducedMotion ? 0.01 : 0.08;
+
+  if (isMobilePortrait && !forceCrtOnMobile) {
+    return (
+      <main className="relative flex h-dvh w-screen items-center justify-center overflow-hidden bg-[#FDD403] p-2.5 select-none">
+        <div className="h-full w-full overflow-hidden rounded-xl border-[6px] border-[#292723] shadow-[0_14px_40px_rgba(0,0,0,0.28)]">
+          <RetroOsDesktop
+            manager={osManager}
+            interactive
+            isBooting={false}
+            theme={osTheme}
+            mobileLayout
+            onToggleTheme={toggleOsTheme}
+            onExitMonitor={() => setForceCrtOnMobile(true)}
+          />
+        </div>
+      </main>
+    );
+  }
 
   return (
     <main className="relative flex h-dvh w-screen items-center justify-center overflow-hidden bg-[#FDD403] select-none">
@@ -750,6 +780,17 @@ export function RetroCrtScene() {
           className="absolute bottom-4 left-1/2 z-20 -translate-x-1/2 rounded-full bg-black/80 px-4 py-2 text-xs font-medium text-white backdrop-blur-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
         >
           Back to Full Desk
+        </button>
+      ) : null}
+
+      {/* Mobile Portrait return-to-OS pill when viewing CRT desk */}
+      {isMobilePortrait && forceCrtOnMobile && viewMode === "full" ? (
+        <button
+          type="button"
+          onClick={() => setForceCrtOnMobile(false)}
+          className="absolute bottom-4 left-1/2 z-20 -translate-x-1/2 rounded-full bg-black/85 px-4 py-2 font-[family-name:var(--font-ibm-plex-mono)] text-xs font-medium text-white shadow-lg backdrop-blur-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+        >
+          Open Mobile OS
         </button>
       ) : null}
     </main>

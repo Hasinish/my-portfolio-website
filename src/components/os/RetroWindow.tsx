@@ -18,6 +18,7 @@ interface RetroWindowProps {
   onMove: (x: number, y: number) => void;
   onMinimize: () => void;
   onClose: () => void;
+  mobileLayout?: boolean;
   children: ReactNode;
 }
 
@@ -34,6 +35,7 @@ export function RetroWindow({
   onMove,
   onMinimize,
   onClose,
+  mobileLayout = false,
   children,
 }: RetroWindowProps) {
   const dragStateRef = useRef<{
@@ -46,6 +48,7 @@ export function RetroWindow({
   } | null>(null);
 
   const handleTitlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (mobileLayout) return;
     if ((e.target as HTMLElement).closest("button")) return;
     e.stopPropagation();
     onFocus();
@@ -95,13 +98,23 @@ export function RetroWindow({
     <section
       aria-label={title}
       onPointerDown={onFocus}
-      style={{
-        left: `${x}%`,
-        top: `${y}%`,
-        width: `${width}%`,
-        height: `${height}%`,
-        zIndex,
-      }}
+      style={
+        mobileLayout
+          ? {
+              left: "8px",
+              top: "8px",
+              right: "8px",
+              bottom: "8px",
+              zIndex,
+            }
+          : {
+              left: `${x}%`,
+              top: `${y}%`,
+              width: `${width}%`,
+              height: `${height}%`,
+              zIndex,
+            }
+      }
       className={`absolute flex flex-col ${
         isWin98
           ? "border-2 border-t-[#ffffff] border-l-[#ffffff] border-r-[#404040] border-b-[#404040] bg-[#c0c0c0] p-[2px] text-[#000000]"

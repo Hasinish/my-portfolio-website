@@ -20,6 +20,8 @@ interface RetroOsDesktopProps {
   isBooting?: boolean;
   theme?: OsTheme;
   compactTaskbar?: boolean;
+  mobileLayout?: boolean;
+  onToggleTheme?: () => void;
   onExitMonitor?: () => void;
 }
 
@@ -29,6 +31,8 @@ export function RetroOsDesktop({
   isBooting = false,
   theme = "mono",
   compactTaskbar = false,
+  mobileLayout = false,
+  onToggleTheme,
   onExitMonitor,
 }: RetroOsDesktopProps) {
   const {
@@ -103,8 +107,12 @@ export function RetroOsDesktop({
       <div className="relative min-h-0 flex-1 overflow-hidden px-[4%] pb-3 pt-[4%]">
         {/* 6 Desktop Icons */}
         <div
-          className="flex flex-col flex-wrap gap-3 sm:gap-4"
-          style={{ maxHeight: "100%", width: "fit-content" }}
+          className={
+            mobileLayout
+              ? "grid grid-cols-3 justify-items-center gap-x-2 gap-y-5 pt-4"
+              : "flex flex-col flex-wrap gap-3 sm:gap-4"
+          }
+          style={mobileLayout ? undefined : { maxHeight: "100%", width: "fit-content" }}
         >
           {DESKTOP_APPS.map((app) => {
             const isSelected = focusedId === app.id;
@@ -158,6 +166,7 @@ export function RetroOsDesktop({
               zIndex={win.zIndex}
               isFocused={focusedId === win.id}
               onFocus={() => interactive && focusWindow(win.id)}
+              mobileLayout={mobileLayout}
               onMove={(x, y) => interactive && moveWindow(win.id, x, y)}
               onMinimize={() => interactive && minimizeWindow(win.id)}
               onClose={() => interactive && closeWindow(win.id)}
@@ -177,9 +186,11 @@ export function RetroOsDesktop({
       {/* Bottom Taskbar */}
       <footer
         className={`flex shrink-0 items-center justify-between ${
-          compactTaskbar
-            ? "h-8 px-[4.5%] pb-1 pt-0.5"
-            : "h-16 px-[5%] pb-6 pt-1"
+          mobileLayout
+            ? "h-11 px-3 py-1"
+            : compactTaskbar
+              ? "h-8 px-[4.5%] pb-1 pt-0.5"
+              : "h-16 px-[5%] pb-6 pt-1"
         } ${
           isWin98
             ? "border-t-2 border-t-[#ffffff] bg-[#c0c0c0] text-[#000000]"
@@ -197,6 +208,20 @@ export function RetroOsDesktop({
             Hasin OS
           </span>
 
+          {interactive && onToggleTheme ? (
+            <button
+              type="button"
+              onClick={onToggleTheme}
+              className={`shrink-0 cursor-pointer border px-1.5 py-0.5 font-[family-name:var(--font-ibm-plex-mono)] text-[9px] ${
+                isWin98
+                  ? "border-t-[#ffffff] border-l-[#ffffff] border-r-[#404040] border-b-[#404040] bg-[#c0c0c0] text-[#000000] hover:bg-[#d4d0c8]"
+                  : "border-[#0d0d0d] hover:bg-[#0d0d0d] hover:text-[#f2f2f2]"
+              }`}
+            >
+              [{isWin98 ? "Mono" : "Win98"}]
+            </button>
+          ) : null}
+
           {interactive && onExitMonitor ? (
             <button
               type="button"
@@ -207,7 +232,7 @@ export function RetroOsDesktop({
                   : "border-[#0d0d0d] hover:bg-[#0d0d0d] hover:text-[#f2f2f2]"
               }`}
             >
-              [Desk]
+              {mobileLayout ? "[CRT]" : "[Desk]"}
             </button>
           ) : null}
 
