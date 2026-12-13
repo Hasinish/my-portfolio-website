@@ -20,19 +20,19 @@ type MobileTabId = "about" | "work" | "stack" | "cv" | "ping";
 type CrtMode = "mono" | "phosphor" | "paper";
 type WorkFilter = "all" | "web" | "ai" | "sys";
 
-const TABS: { id: MobileTabId; num: string; label: string }[] = [
-  { id: "about", num: "01", label: "ABOUT" },
-  { id: "work", num: "02", label: "WORK" },
-  { id: "stack", num: "03", label: "STACK" },
-  { id: "cv", num: "04", label: "CV" },
-  { id: "ping", num: "05", label: "PING" },
+const TABS: { id: MobileTabId; label: string }[] = [
+  { id: "about", label: "About" },
+  { id: "work", label: "Work" },
+  { id: "stack", label: "Skills" },
+  { id: "cv", label: "Resume" },
+  { id: "ping", label: "Contact" },
 ];
 
 const WORK_FILTERS: { id: WorkFilter; label: string }[] = [
-  { id: "all", label: "ALL" },
-  { id: "web", label: "FULL-STACK" },
-  { id: "ai", label: "AI / ML" },
-  { id: "sys", label: "SYSTEMS" },
+  { id: "all", label: "All" },
+  { id: "web", label: "Full-Stack" },
+  { id: "ai", label: "AI & Research" },
+  { id: "sys", label: "Systems" },
 ];
 
 const EASE_OUT: [number, number, number, number] = [0.23, 1, 0.32, 1];
@@ -44,6 +44,7 @@ interface CrtPalette {
   border: string;
   borderStrong: string;
   text: string;
+  secondary: string;
   muted: string;
   accent: string;
   accentText: string;
@@ -54,56 +55,224 @@ interface CrtPalette {
 
 const PALETTES: Record<CrtMode, CrtPalette> = {
   mono: {
-    bg: "#0A0A0C",
-    surface: "#121216",
-    border: "rgba(243, 242, 236, 0.14)",
-    borderStrong: "rgba(243, 242, 236, 0.38)",
-    text: "#F3F2EC",
-    muted: "#9B9A93",
+    bg: "#0B0B0D",
+    surface: "#141417",
+    border: "rgba(244, 242, 235, 0.12)",
+    borderStrong: "rgba(244, 242, 235, 0.34)",
+    text: "#F4F2EB",
+    secondary: "#CFCDC3",
+    muted: "#96948A",
     accent: "#FDD403",
-    accentText: "#0A0A0C",
+    accentText: "#0B0B0D",
     led: "#39FF14",
-    scanlineOpacity: 0.16,
-    label: "MONO",
+    scanlineOpacity: 0.1,
+    label: "Mono",
   },
   phosphor: {
     bg: "#041209",
-    surface: "#081F10",
-    border: "rgba(107, 255, 155, 0.18)",
-    borderStrong: "rgba(107, 255, 155, 0.45)",
-    text: "#C8FFD8",
-    muted: "#5CA876",
+    surface: "#092111",
+    border: "rgba(120, 255, 166, 0.16)",
+    borderStrong: "rgba(120, 255, 166, 0.42)",
+    text: "#D9FFE5",
+    secondary: "#A2E3B8",
+    muted: "#65B07F",
     accent: "#5CFF8A",
     accentText: "#041209",
     led: "#5CFF8A",
-    scanlineOpacity: 0.22,
+    scanlineOpacity: 0.16,
     label: "P31",
   },
   paper: {
-    bg: "#F0ECE1",
-    surface: "#E6E0D0",
-    border: "rgba(20, 20, 18, 0.16)",
-    borderStrong: "rgba(20, 20, 18, 0.55)",
-    text: "#151513",
-    muted: "#5A574E",
-    accent: "#151513",
-    accentText: "#F0ECE1",
+    bg: "#F3EFE4",
+    surface: "#EAE4D5",
+    border: "rgba(22, 21, 18, 0.14)",
+    borderStrong: "rgba(22, 21, 18, 0.45)",
+    text: "#161512",
+    secondary: "#3A3730",
+    muted: "#666155",
+    accent: "#161512",
+    accentText: "#F3EFE4",
     led: "#39FF14",
-    scanlineOpacity: 0.05,
-    label: "PAPER",
+    scanlineOpacity: 0.03,
+    label: "Paper",
   },
 };
 
 function matchesFilter(project: OsProject, filter: WorkFilter): boolean {
   if (filter === "all") return true;
   const cat = project.category.toLowerCase();
-  if (filter === "web") return cat.includes("full-stack") || cat.includes("frontend") || cat.includes("pwa");
-  if (filter === "ai") return cat.includes("ai") || cat.includes("nlp") || cat.includes("vision");
-  if (filter === "sys") return cat.includes("real-time") || cat.includes("embedded") || cat.includes("robotics");
+  if (filter === "web") {
+    return (
+      cat.includes("full-stack") ||
+      cat.includes("frontend") ||
+      cat.includes("pwa")
+    );
+  }
+  if (filter === "ai") {
+    return cat.includes("ai") || cat.includes("nlp") || cat.includes("vision");
+  }
+  if (filter === "sys") {
+    return (
+      cat.includes("real-time") ||
+      cat.includes("embedded") ||
+      cat.includes("robotics")
+    );
+  }
   return true;
 }
 
-// Synthesized 8ms mechanical switch impulse click (no external audio files)
+/* Consistent 1.75px stroke SVG icons (no unicode arrow/bullet glyphs) */
+function IconArrowUpRight({ size = 14 }: { size?: number }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.75"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M7 17 17 7" />
+      <path d="M8 7h9v9" />
+    </svg>
+  );
+}
+
+function IconArrowRight({ size = 14 }: { size?: number }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.75"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M5 12h14" />
+      <path d="m13 6 6 6-6 6" />
+    </svg>
+  );
+}
+
+function IconClose({ size = 14 }: { size?: number }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.75"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M18 6 6 18" />
+      <path d="m6 6 12 12" />
+    </svg>
+  );
+}
+
+function IconCheck({ size = 14 }: { size?: number }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M20 6 9 17l-5-5" />
+    </svg>
+  );
+}
+
+function IconDownload({ size = 14 }: { size?: number }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.75"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M12 3v12" />
+      <path d="m7 10 5 5 5-5" />
+      <path d="M5 20h14" />
+    </svg>
+  );
+}
+
+function IconTerminal({ size = 14 }: { size?: number }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.75"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="m4 17 6-5-6-5" />
+      <path d="M12 19h8" />
+    </svg>
+  );
+}
+
+function IconSun({ size = 13 }: { size?: number }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.9"
+      strokeLinecap="round"
+      aria-hidden="true"
+    >
+      <circle cx="12" cy="12" r="4" />
+      <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+    </svg>
+  );
+}
+
+function IconPower({ size = 14 }: { size?: number }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.1"
+      strokeLinecap="round"
+      aria-hidden="true"
+    >
+      <path d="M12 3v8" />
+      <path d="M18.36 6.64a9 9 0 1 1-12.73 0" />
+    </svg>
+  );
+}
+
+// Synthesized mechanical switch impulse click (no external audio files)
 function useMechanicalClick() {
   const ctxRef = useRef<AudioContext | null>(null);
 
@@ -158,7 +327,7 @@ interface ProjectSheetProps {
   onClickSound: () => void;
 }
 
-function ProjectDossierSheet({
+function ProjectDetailSheet({
   project,
   palette,
   reducedMotion,
@@ -170,7 +339,6 @@ function ProjectDossierSheet({
 
   return (
     <div className="absolute inset-0 z-30 flex flex-col justify-end overflow-hidden">
-      {/* Linked Backdrop */}
       <motion.div
         aria-hidden="true"
         onClick={() => {
@@ -185,9 +353,8 @@ function ProjectDossierSheet({
         className="absolute inset-0 bg-black/68 backdrop-blur-[2px]"
       />
 
-      {/* 1:1 Drag-to-Dismiss Dossier Sheet */}
       <motion.section
-        aria-label={`${project.name} specifications`}
+        aria-label={project.name}
         initial={reducedMotion ? { opacity: 0 } : { y: "100%" }}
         animate={reducedMotion ? { opacity: 1 } : { y: 0 }}
         exit={reducedMotion ? { opacity: 0 } : { y: "100%" }}
@@ -218,9 +385,9 @@ function ProjectDossierSheet({
             });
           }
         }}
-        className="relative z-10 flex max-h-[88%] flex-col border-t-2 shadow-[0_-16px_40px_rgba(0,0,0,0.65)]"
+        className="relative z-10 flex max-h-[90%] flex-col border-t font-[family-name:var(--font-archivo)] shadow-[0_-18px_42px_rgba(0,0,0,0.58)]"
       >
-        {/* Drag Handle Header */}
+        {/* Drag Handle Bar */}
         <div
           className="flex shrink-0 cursor-grab items-center justify-between border-b px-4 py-2.5 active:cursor-grabbing"
           style={{
@@ -228,75 +395,80 @@ function ProjectDossierSheet({
             touchAction: "pan-x",
           }}
         >
-          <div className="flex items-center gap-2">
-            <span
-              className="inline-block h-1 w-8 rounded-full"
-              style={{ backgroundColor: palette.borderStrong }}
-            />
-            <span
-              className="text-[10px] tracking-[0.14em] uppercase"
-              style={{ color: palette.muted }}
-            >
-              DOSSIER // {project.year}
-            </span>
-          </div>
+          <span
+            className="font-[family-name:var(--font-ibm-plex-mono)] text-xs tabular-nums"
+            style={{ color: palette.muted }}
+          >
+            {project.year}
+          </span>
+          <span
+            className="h-1 w-9 rounded-full"
+            style={{ backgroundColor: palette.borderStrong }}
+            aria-hidden="true"
+          />
           <button
             type="button"
             onClick={() => {
               onClickSound();
               onClose();
             }}
-            aria-label="Close project dossier"
-            className="flex h-8 min-w-8 cursor-pointer items-center justify-center border px-2 text-[11px] font-medium transition-transform duration-100 active:scale-95"
+            aria-label="Close project details"
+            className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-sm border transition-transform duration-100 active:scale-95"
             style={{
-              borderColor: palette.borderStrong,
+              borderColor: palette.border,
               color: palette.text,
             }}
           >
-            ESC
+            <IconClose size={14} />
           </button>
         </div>
 
-        {/* Scrollable Spec Body */}
+        {/* Scrollable Body */}
         <div
-          className="min-h-0 flex-1 space-y-4 overflow-y-auto px-4 py-4 select-text"
+          className="min-h-0 flex-1 space-y-5 overflow-y-auto px-5 py-5 select-text"
           style={{ overscrollBehavior: "contain" }}
           onPointerDown={(e) => e.stopPropagation()}
         >
           <div>
-            <p
-              className="text-[10px] tracking-[0.14em] uppercase"
-              style={{ color: palette.accent }}
+            <h3
+              className="text-[22px] leading-[1.15] font-semibold tracking-[-0.03em]"
+              style={{ textWrap: "balance" }}
             >
-              {project.category}
-            </p>
-            <h3 className="mt-1 font-[family-name:var(--font-silkscreen)] text-base leading-snug">
               {project.name}
             </h3>
             <p
-              className="mt-2 text-[13px] leading-relaxed"
-              style={{ color: palette.text }}
+              className="mt-1 text-[13px] font-medium"
+              style={{ color: palette.muted }}
+            >
+              {project.category}
+            </p>
+            <p
+              className="mt-3 text-[15px] leading-[1.55]"
+              style={{ color: palette.secondary, textWrap: "pretty" }}
             >
               {project.summary}
             </p>
           </div>
 
           <div
-            className="space-y-2 border-t pt-3"
+            className="space-y-2.5 border-t pt-4"
             style={{ borderColor: palette.border }}
           >
-            <p
-              className="text-[10px] tracking-[0.14em] uppercase"
-              style={{ color: palette.muted }}
-            >
-              ENGINEERING HIGHLIGHTS
-            </p>
-            <ul className="space-y-1.5 text-[12.5px] leading-relaxed">
+            <h4 className="text-[13px] font-semibold tracking-[-0.01em]">
+              Key Highlights
+            </h4>
+            <ul className="space-y-2 text-[14px] leading-[1.55]">
               {project.highlights.map((item) => (
-                <li key={item} className="flex gap-2">
-                  <span style={{ color: palette.accent }} aria-hidden="true">
-                    ▸
-                  </span>
+                <li
+                  key={item}
+                  className="flex items-start gap-2.5"
+                  style={{ color: palette.secondary }}
+                >
+                  <span
+                    className="mt-[9px] h-1.5 w-1.5 shrink-0 rounded-full"
+                    style={{ backgroundColor: palette.accent }}
+                    aria-hidden="true"
+                  />
                   <span>{item}</span>
                 </li>
               ))}
@@ -304,24 +476,21 @@ function ProjectDossierSheet({
           </div>
 
           <div
-            className="border-t pt-3"
+            className="border-t pt-4"
             style={{ borderColor: palette.border }}
           >
-            <p
-              className="mb-2 text-[10px] tracking-[0.14em] uppercase"
-              style={{ color: palette.muted }}
-            >
-              ARCHITECTURE &amp; STACK
-            </p>
+            <h4 className="mb-2.5 text-[13px] font-semibold tracking-[-0.01em]">
+              Built With
+            </h4>
             <div className="flex flex-wrap gap-1.5">
               {project.stack.map((tech) => (
                 <span
                   key={tech}
-                  className="border px-2 py-0.5 text-[11px]"
+                  className="rounded-sm border px-2 py-0.5 font-[family-name:var(--font-ibm-plex-mono)] text-[11.5px]"
                   style={{
                     borderColor: palette.border,
                     backgroundColor: palette.surface,
-                    color: palette.text,
+                    color: palette.secondary,
                   }}
                 >
                   {tech}
@@ -332,7 +501,7 @@ function ProjectDossierSheet({
 
           {(project.demo || project.repo || project.paper) && (
             <div
-              className="flex flex-wrap gap-2 border-t pt-3.5 pb-1"
+              className="flex flex-wrap gap-2.5 border-t pt-4 pb-1"
               style={{ borderColor: palette.border }}
             >
               {project.demo && (
@@ -340,13 +509,14 @@ function ProjectDossierSheet({
                   href={project.demo}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex min-h-11 flex-1 items-center justify-center px-3.5 py-2 text-xs font-semibold tracking-wider uppercase transition-transform duration-100 active:scale-[0.97]"
+                  className="flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-sm px-4 py-2.5 text-[14px] font-semibold transition-transform duration-100 active:scale-[0.97]"
                   style={{
                     backgroundColor: palette.accent,
                     color: palette.accentText,
                   }}
                 >
-                  LIVE DEMO ↗
+                  <span>Live Demo</span>
+                  <IconArrowUpRight size={15} />
                 </a>
               )}
               {project.repo && (
@@ -354,13 +524,14 @@ function ProjectDossierSheet({
                   href={project.repo}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex min-h-11 flex-1 items-center justify-center border px-3.5 py-2 text-xs font-medium tracking-wider uppercase transition-transform duration-100 active:scale-[0.97]"
+                  className="flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-sm border px-4 py-2.5 text-[14px] font-medium transition-transform duration-100 active:scale-[0.97]"
                   style={{
                     borderColor: palette.borderStrong,
                     color: palette.text,
                   }}
                 >
-                  SOURCE ↗
+                  <span>GitHub</span>
+                  <IconArrowUpRight size={15} />
                 </a>
               )}
               {project.paper && (
@@ -368,13 +539,14 @@ function ProjectDossierSheet({
                   href={project.paper}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex min-h-11 flex-1 items-center justify-center border px-3.5 py-2 text-xs font-medium tracking-wider uppercase transition-transform duration-100 active:scale-[0.97]"
+                  className="flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-sm border px-4 py-2.5 text-[14px] font-medium transition-transform duration-100 active:scale-[0.97]"
                   style={{
                     borderColor: palette.borderStrong,
                     color: palette.text,
                   }}
                 >
-                  ARXIV ↗
+                  <span>arXiv Paper</span>
+                  <IconArrowUpRight size={15} />
                 </a>
               )}
             </div>
@@ -404,11 +576,10 @@ export function MobilePortfolioApp({ onShowCrt }: MobilePortfolioAppProps) {
   const [downloadedCv, setDownloadedCv] = useState(false);
   const [clock, setClock] = useState("19:00");
 
-  // Mini interactive CLI inside PING tab
   const [showCli, setShowCli] = useState(false);
   const [cliInput, setCliInput] = useState("");
   const [cliLines, setCliLines] = useState<string[]>([
-    "HASIN.OS FIELD CONSOLE // TYPE 'help'",
+    "Type 'help' for available commands.",
   ]);
 
   const touchStartRef = useRef<{ x: number; y: number; time: number } | null>(
@@ -536,14 +707,14 @@ export function MobilePortfolioApp({ onShowCrt }: MobilePortfolioAppProps) {
     setCliInput("");
 
     if (cmd === "clear") {
-      setCliLines(["HASIN.OS FIELD CONSOLE // CLEARED"]);
+      setCliLines(["Console cleared."]);
       return;
     }
     if (cmd === "help") {
       setCliLines((prev) => [
         ...prev,
         `$ ${cmd}`,
-        "COMMANDS: whoami | work | stack | cv | theme | desk | clear",
+        "Commands: whoami, work, skills, resume, theme, desk, clear",
       ]);
       return;
     }
@@ -551,7 +722,7 @@ export function MobilePortfolioApp({ onShowCrt }: MobilePortfolioAppProps) {
       setCliLines((prev) => [
         ...prev,
         `$ ${cmd}`,
-        "Hasin Ishrak — BRACU CS '26 (3.99 CGPA) · Full-Stack & AI Engineer",
+        "Hasin Ishrak — BRAC University CS (3.99 CGPA)",
       ]);
       return;
     }
@@ -569,7 +740,7 @@ export function MobilePortfolioApp({ onShowCrt }: MobilePortfolioAppProps) {
     }
     if (cmd === "theme") {
       cycleCrtMode();
-      setCliLines((prev) => [...prev, `$ ${cmd}`, "DISPLAY MODE CYCLED."]);
+      setCliLines((prev) => [...prev, `$ ${cmd}`, "Switched display mode."]);
       return;
     }
     if (cmd === "desk" || cmd === "crt") {
@@ -579,11 +750,10 @@ export function MobilePortfolioApp({ onShowCrt }: MobilePortfolioAppProps) {
     setCliLines((prev) => [
       ...prev,
       `$ ${cmd}`,
-      `ERR: '${cmd}' NOT FOUND. TYPE 'help'.`,
+      `Unknown command '${cmd}'. Try 'help'.`,
     ]);
   };
 
-  // Horizontal swipe-to-switch tabs on the CRT viewport (respects vertical scroll)
   const onScreenTouchStart = (e: React.TouchEvent) => {
     if (activeProject || !isPoweredOn || e.touches.length !== 1) return;
     const t = e.touches[0];
@@ -611,14 +781,10 @@ export function MobilePortfolioApp({ onShowCrt }: MobilePortfolioAppProps) {
 
   const tabVariants = {
     enter: (dir: number) =>
-      reducedMotion
-        ? { opacity: 0 }
-        : { opacity: 0, x: dir > 0 ? 22 : -22 },
+      reducedMotion ? { opacity: 0 } : { opacity: 0, x: dir > 0 ? 22 : -22 },
     center: { opacity: 1, x: 0 },
     exit: (dir: number) =>
-      reducedMotion
-        ? { opacity: 0 }
-        : { opacity: 0, x: dir > 0 ? -18 : 18 },
+      reducedMotion ? { opacity: 0 } : { opacity: 0, x: dir > 0 ? -18 : 18 },
   };
 
   return (
@@ -638,10 +804,9 @@ export function MobilePortfolioApp({ onShowCrt }: MobilePortfolioAppProps) {
         transition={{ duration: 0.35, ease: EASE_OUT }}
         className="crt-chassis relative flex h-full w-full max-w-[460px] flex-col rounded-[20px] p-2.5 sm:p-3"
       >
-        {/* TOP BEZEL: Speaker Louvers + Silkscreened Model Stamp + Desk Toggle */}
+        {/* TOP BEZEL: Speaker Louvers + Clean Model Stamp + Desk Toggle */}
         <header className="flex shrink-0 items-center justify-between px-1.5 pb-2">
           <div className="flex items-center gap-2.5">
-            {/* Molded Ventilation / Speaker Louvers */}
             <div className="flex gap-[3px]" aria-hidden="true">
               {[0, 1, 2, 3, 4].map((slot) => (
                 <span
@@ -650,14 +815,9 @@ export function MobilePortfolioApp({ onShowCrt }: MobilePortfolioAppProps) {
                 />
               ))}
             </div>
-            <div className="leading-none">
-              <p className="font-[family-name:var(--font-silkscreen)] text-[10px] tracking-[0.08em] text-[#453d2d]">
-                HI-99 FIELD UNIT
-              </p>
-              <p className="mt-0.5 font-[family-name:var(--font-ibm-plex-mono)] text-[8.5px] font-medium tracking-[0.14em] text-[#786b51] uppercase">
-                SERIES 04 · DHAKA
-              </p>
-            </div>
+            <span className="font-[family-name:var(--font-archivo)] text-[11px] font-semibold tracking-[0.06em] text-[#453d2d] uppercase">
+              HI-99
+            </span>
           </div>
 
           <button
@@ -666,9 +826,10 @@ export function MobilePortfolioApp({ onShowCrt }: MobilePortfolioAppProps) {
               playClick(true);
               onShowCrt();
             }}
-            className="crt-hw-btn flex h-7 cursor-pointer items-center gap-1 rounded-[5px] px-2 font-[family-name:var(--font-ibm-plex-mono)] text-[10px] font-semibold tracking-wider text-[#3e3627]"
+            className="crt-hw-btn flex h-7 cursor-pointer items-center gap-1 rounded-[5px] px-2.5 font-[family-name:var(--font-archivo)] text-[11px] font-semibold text-[#3e3627]"
           >
-            DESK ↗
+            <span>Desk</span>
+            <IconArrowUpRight size={12} />
           </button>
         </header>
 
@@ -679,39 +840,40 @@ export function MobilePortfolioApp({ onShowCrt }: MobilePortfolioAppProps) {
             onTouchStart={onScreenTouchStart}
             onTouchEnd={onScreenTouchEnd}
           >
-            {/* CRT Glass Specular Glare (always visible even when powered off) */}
+            {/* Subtle Glass Specular Reflection */}
             <div
               aria-hidden="true"
               className="pointer-events-none absolute inset-0 z-20"
               style={{
                 background:
-                  "radial-gradient(120% 70% at 22% 0%, rgba(255,255,255,0.08) 0%, rgba(255,255,255,0.02) 34%, transparent 62%)",
+                  "radial-gradient(120% 70% at 22% 0%, rgba(255,255,255,0.07) 0%, rgba(255,255,255,0.015) 34%, transparent 62%)",
               }}
             />
 
-            {/* Power-Off Standby Screen */}
+            {/* Power-Off Standby State */}
             {!isPoweredOn ? (
               <motion.div
                 key="standby"
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 transition={{ duration: 0.25, delay: 0.16 }}
-                className="flex h-full w-full flex-col items-center justify-center px-6 text-center font-[family-name:var(--font-ibm-plex-mono)]"
+                className="flex h-full w-full flex-col items-center justify-center px-6 text-center font-[family-name:var(--font-archivo)]"
               >
-                <p className="text-[10px] tracking-[0.22em] text-[#4c4c48] uppercase">
-                  SIGNAL LOST // STANDBY
+                <p className="text-[13px] font-medium text-[#6f6e68]">
+                  Monitor is off
                 </p>
                 <button
                   type="button"
                   onClick={togglePower}
-                  className="mt-4 cursor-pointer border border-[#3a3a37] px-4 py-2.5 text-[11px] tracking-[0.16em] text-[#9b9a93] uppercase transition-transform duration-100 active:scale-95"
+                  className="mt-4 flex min-h-11 cursor-pointer items-center gap-2 rounded-sm border border-[#3a3a37] px-4 py-2 text-[13px] font-medium text-[#c5c4bc] transition-transform duration-100 active:scale-95"
                 >
-                  PRESS ⏻ TO BOOT
+                  <IconPower size={14} />
+                  <span>Power on</span>
                 </button>
               </motion.div>
             ) : null}
 
-            {/* Live CRT Phosphor Tube Viewport */}
+            {/* Live CRT Viewport */}
             <AnimatePresence initial={true}>
               {isPoweredOn ? (
                 <motion.div
@@ -725,7 +887,9 @@ export function MobilePortfolioApp({ onShowCrt }: MobilePortfolioAppProps) {
                     scaleY: 1,
                     scaleX: 1,
                     opacity: 1,
-                    filter: isDegaussing ? "blur(1.5px) brightness(1.18)" : "blur(0px) brightness(1)",
+                    filter: isDegaussing
+                      ? "blur(1.5px) brightness(1.16)"
+                      : "blur(0px) brightness(1)",
                   }}
                   exit={
                     reducedMotion
@@ -746,9 +910,9 @@ export function MobilePortfolioApp({ onShowCrt }: MobilePortfolioAppProps) {
                     color: palette.text,
                     transformOrigin: "center center",
                   }}
-                  className="relative flex h-full w-full flex-col font-[family-name:var(--font-ibm-plex-mono)]"
+                  className="relative flex h-full w-full flex-col font-[family-name:var(--font-archivo)]"
                 >
-                  {/* Subtle Scanlines Overlay */}
+                  {/* Subtle Scanlines */}
                   <div
                     aria-hidden="true"
                     className="pointer-events-none absolute inset-0 z-10"
@@ -759,32 +923,25 @@ export function MobilePortfolioApp({ onShowCrt }: MobilePortfolioAppProps) {
                     }}
                   />
 
-                  {/* In-CRT Telemetry Status Strip */}
+                  {/* Quiet Top Status Bar */}
                   <div
-                    className="relative z-10 flex shrink-0 items-center justify-between border-b px-3.5 py-2 text-[10px] tracking-[0.12em]"
+                    className="relative z-10 flex shrink-0 items-center justify-between border-b px-4 py-2 text-[12px]"
                     style={{ borderColor: palette.border }}
                   >
-                    <div className="flex items-center gap-2">
-                      <span
-                        className="font-semibold"
-                        style={{ color: palette.accent }}
-                      >
-                        {TABS[tabIndex].num}/{String(TABS.length).padStart(2, "0")}
-                      </span>
-                      <span>{TABS[tabIndex].label}</span>
-                    </div>
-                    <div
-                      className="flex items-center gap-2.5 tabular-nums"
+                    <span className="font-semibold tracking-[-0.01em]">
+                      {TABS[tabIndex].label}
+                    </span>
+                    <span
+                      className="font-[family-name:var(--font-ibm-plex-mono)] text-[11px] tabular-nums"
                       style={{ color: palette.muted }}
                     >
-                      <span>{palette.label}</span>
-                      <span>{clock}</span>
-                    </div>
+                      {clock}
+                    </span>
                   </div>
 
-                  {/* Swipeable / Scrollable Screen Content */}
+                  {/* Scrollable Screen Body */}
                   <div
-                    className="relative z-10 min-h-0 flex-1 overflow-x-hidden overflow-y-auto px-4 py-4 select-text"
+                    className="relative z-10 min-h-0 flex-1 overflow-x-hidden overflow-y-auto px-5 py-5 select-text"
                     style={{
                       overscrollBehavior: "contain",
                       touchAction: "pan-y",
@@ -807,144 +964,115 @@ export function MobilePortfolioApp({ onShowCrt }: MobilePortfolioAppProps) {
                           ease: EASE_OUT,
                         }}
                       >
-                        {/* 01 // ABOUT */}
+                        {/* ABOUT */}
                         {activeTab === "about" && (
-                          <div className="space-y-4">
-                            {/* Lead Identity Block */}
+                          <div className="space-y-6">
                             <motion.div
-                              initial={reducedMotion ? false : { opacity: 0, y: 8 }}
+                              initial={
+                                reducedMotion ? false : { opacity: 0, y: 8 }
+                              }
                               animate={{ opacity: 1, y: 0 }}
                               transition={{ duration: 0.26, ease: EASE_OUT }}
                             >
-                              <p
-                                className="text-[10px] tracking-[0.16em] uppercase"
-                                style={{ color: palette.accent }}
+                              <h1
+                                className="text-[32px] leading-[1.04] font-bold tracking-[-0.035em]"
+                                style={{ textWrap: "balance" }}
                               >
-                                SOFTWARE ENGINEER · AI RESEARCHER
-                              </p>
-                              <h1 className="mt-1.5 font-[family-name:var(--font-silkscreen)] text-[22px] leading-[1.15] tracking-tight">
                                 {OS_PROFILE.name}
                               </h1>
                               <p
-                                className="mt-2 text-xs leading-relaxed"
+                                className="mt-2.5 text-[15px] leading-[1.45] font-medium"
+                                style={{ color: palette.secondary }}
+                              >
+                                {OS_PROFILE.degree}
+                              </p>
+                              <p
+                                className="mt-1 text-[13.5px]"
                                 style={{ color: palette.muted }}
                               >
-                                {OS_PROFILE.degree} · {OS_PROFILE.institution}
+                                {OS_PROFILE.institution} · {OS_PROFILE.cgpa}
                               </p>
                             </motion.div>
 
-                            {/* Telemetry KPI Strip */}
                             <motion.div
-                              initial={reducedMotion ? false : { opacity: 0, y: 6 }}
+                              initial={
+                                reducedMotion ? false : { opacity: 0, y: 6 }
+                              }
                               animate={{ opacity: 1, y: 0 }}
                               transition={{
                                 duration: 0.24,
-                                delay: reducedMotion ? 0 : 0.05,
+                                delay: reducedMotion ? 0 : 0.06,
                                 ease: EASE_OUT,
                               }}
-                              className="grid grid-cols-3 border-y py-3 tabular-nums"
-                              style={{ borderColor: palette.border }}
-                            >
-                              <div className="pr-2">
-                                <p
-                                  className="font-[family-name:var(--font-silkscreen)] text-base"
-                                  style={{ color: palette.accent }}
-                                >
-                                  3.99
-                                </p>
-                                <p
-                                  className="mt-0.5 text-[9.5px] tracking-wider uppercase"
-                                  style={{ color: palette.muted }}
-                                >
-                                  CGPA / 4.00
-                                </p>
-                              </div>
-                              <div
-                                className="border-x px-2.5"
-                                style={{ borderColor: palette.border }}
-                              >
-                                <p className="font-[family-name:var(--font-silkscreen)] text-base">
-                                  97%
-                                </p>
-                                <p
-                                  className="mt-0.5 text-[9.5px] tracking-wider uppercase"
-                                  style={{ color: palette.muted }}
-                                >
-                                  A+ THESIS
-                                </p>
-                              </div>
-                              <div className="pl-2.5">
-                                <p className="font-[family-name:var(--font-silkscreen)] text-base">
-                                  61K
-                                </p>
-                                <p
-                                  className="mt-0.5 text-[9.5px] tracking-wider uppercase"
-                                  style={{ color: palette.muted }}
-                                >
-                                  ARXIV DATA
-                                </p>
-                              </div>
-                            </motion.div>
-
-                            {/* Editorial Bio */}
-                            <motion.div
-                              initial={reducedMotion ? false : { opacity: 0, y: 5 }}
-                              animate={{ opacity: 1, y: 0 }}
-                              transition={{
-                                duration: 0.24,
-                                delay: reducedMotion ? 0 : 0.09,
-                                ease: EASE_OUT,
+                              className="space-y-3.5 border-t pt-5 text-[15px] leading-[1.6]"
+                              style={{
+                                borderColor: palette.border,
+                                color: palette.secondary,
+                                textWrap: "pretty",
                               }}
-                              className="space-y-2.5 text-[12.5px] leading-[1.6]"
                             >
                               {OS_PROFILE.bio.map((line) => (
                                 <p key={line.slice(0, 24)}>{line}</p>
                               ))}
                             </motion.div>
 
-                            {/* Direct Command Triggers */}
-                            <div className="grid grid-cols-2 gap-2 pt-1">
+                            <div className="grid grid-cols-2 gap-2.5 pt-1">
                               <button
                                 type="button"
                                 onClick={() => switchToTab(1)}
-                                className="flex min-h-11 cursor-pointer items-center justify-between px-3 text-[11px] font-semibold tracking-wider uppercase transition-transform duration-100 active:scale-[0.97]"
+                                className="flex min-h-11 cursor-pointer items-center justify-between rounded-sm px-3.5 text-[14px] font-semibold transition-transform duration-100 active:scale-[0.97]"
                                 style={{
                                   backgroundColor: palette.accent,
                                   color: palette.accentText,
                                 }}
                               >
-                                <span>OPEN WORK</span>
-                                <span>→</span>
+                                <span>Projects</span>
+                                <IconArrowRight size={15} />
                               </button>
                               <button
                                 type="button"
                                 onClick={() => switchToTab(3)}
-                                className="flex min-h-11 cursor-pointer items-center justify-between border px-3 text-[11px] font-medium tracking-wider uppercase transition-transform duration-100 active:scale-[0.97]"
+                                className="flex min-h-11 cursor-pointer items-center justify-between rounded-sm border px-3.5 text-[14px] font-medium transition-transform duration-100 active:scale-[0.97]"
                                 style={{
                                   borderColor: palette.borderStrong,
                                   color: palette.text,
                                 }}
                               >
-                                <span>VIEW CV</span>
-                                <span>→</span>
+                                <span>Resume</span>
+                                <IconArrowRight size={15} />
                               </button>
                             </div>
 
                             <p
-                              className="pt-1 text-[10px] tracking-[0.12em] uppercase"
+                              className="text-[13px]"
                               style={{ color: palette.muted }}
                             >
-                              LOC // {OS_PROFILE.location} · SWIPE OR PRESS KEYS
+                              {OS_PROFILE.location}
                             </p>
                           </div>
                         )}
 
-                        {/* 02 // WORK */}
+                        {/* WORK */}
                         {activeTab === "work" && (
-                          <div className="space-y-3.5">
-                            {/* Category Filter Bar */}
+                          <div className="space-y-4">
+                            <div className="flex items-baseline justify-between">
+                              <h2
+                                className="text-[22px] leading-[1.15] font-bold tracking-[-0.03em]"
+                                style={{ textWrap: "balance" }}
+                              >
+                                Selected Work
+                              </h2>
+                              <span
+                                className="font-[family-name:var(--font-ibm-plex-mono)] text-xs tabular-nums"
+                                style={{ color: palette.muted }}
+                              >
+                                {filteredProjects.length}
+                              </span>
+                            </div>
+
+                            {/* Filter Chips */}
                             <div
-                              className="flex gap-1.5 overflow-x-auto pb-1"
+                              className="flex gap-1.5 overflow-x-auto pb-0.5"
                               style={{ scrollbarWidth: "none" }}
                             >
                               {WORK_FILTERS.map((f) => {
@@ -957,7 +1085,7 @@ export function MobilePortfolioApp({ onShowCrt }: MobilePortfolioAppProps) {
                                       playClick(false);
                                       setWorkFilter(f.id);
                                     }}
-                                    className="shrink-0 cursor-pointer border px-2.5 py-1.5 text-[10px] font-medium tracking-[0.12em] transition-transform duration-100 active:scale-95"
+                                    className="shrink-0 cursor-pointer rounded-sm border px-3 py-1.5 text-[12.5px] font-medium transition-transform duration-100 active:scale-95"
                                     style={{
                                       borderColor: selected
                                         ? palette.accent
@@ -967,7 +1095,7 @@ export function MobilePortfolioApp({ onShowCrt }: MobilePortfolioAppProps) {
                                         : "transparent",
                                       color: selected
                                         ? palette.accentText
-                                        : palette.muted,
+                                        : palette.secondary,
                                     }}
                                   >
                                     {f.label}
@@ -976,12 +1104,12 @@ export function MobilePortfolioApp({ onShowCrt }: MobilePortfolioAppProps) {
                               })}
                             </div>
 
-                            {/* Numbered Editorial Index */}
+                            {/* Editorial Project List */}
                             <div
-                              className="divide-y border-y"
+                              className="divide-y border-t"
                               style={{ borderColor: palette.border }}
                             >
-                              {filteredProjects.map((project, idx) => (
+                              {filteredProjects.map((project) => (
                                 <button
                                   key={project.id}
                                   type="button"
@@ -989,104 +1117,76 @@ export function MobilePortfolioApp({ onShowCrt }: MobilePortfolioAppProps) {
                                     playClick(false);
                                     setActiveProject(project);
                                   }}
-                                  className="group flex w-full cursor-pointer items-start justify-between gap-3 py-3.5 text-left transition-transform duration-100 active:scale-[0.985]"
+                                  className="flex w-full cursor-pointer items-start justify-between gap-3 py-4 text-left transition-transform duration-100 active:scale-[0.985]"
                                   style={{ borderColor: palette.border }}
                                 >
                                   <div className="min-w-0 flex-1">
-                                    <div className="flex items-center gap-2 text-[10px] tracking-[0.12em]">
-                                      <span
-                                        className="tabular-nums font-semibold"
-                                        style={{ color: palette.accent }}
-                                      >
-                                        {String(idx + 1).padStart(2, "0")}
-                                      </span>
-                                      <span
-                                        className="truncate uppercase"
-                                        style={{ color: palette.muted }}
-                                      >
-                                        {project.category}
-                                      </span>
-                                    </div>
-                                    <h3 className="mt-1 font-[family-name:var(--font-silkscreen)] text-[13px] leading-snug">
+                                    <h3 className="text-[17px] leading-[1.25] font-semibold tracking-[-0.02em]">
                                       {project.name}
                                     </h3>
                                     <p
-                                      className="mt-1 line-clamp-2 text-[12px] leading-relaxed"
+                                      className="mt-0.5 text-[12.5px] font-medium"
                                       style={{ color: palette.muted }}
+                                    >
+                                      {project.category}
+                                    </p>
+                                    <p
+                                      className="mt-1.5 line-clamp-2 text-[14px] leading-[1.5]"
+                                      style={{
+                                        color: palette.secondary,
+                                        textWrap: "pretty",
+                                      }}
                                     >
                                       {project.summary}
                                     </p>
                                   </div>
                                   <div className="flex shrink-0 flex-col items-end justify-between self-stretch">
                                     <span
-                                      className="text-[10px] tabular-nums"
+                                      className="font-[family-name:var(--font-ibm-plex-mono)] text-[11.5px] tabular-nums"
                                       style={{ color: palette.muted }}
                                     >
                                       {project.year}
                                     </span>
-                                    <span
-                                      className="text-xs font-semibold"
-                                      style={{ color: palette.accent }}
-                                    >
-                                      SPEC ↗
+                                    <span style={{ color: palette.accent }}>
+                                      <IconArrowUpRight size={16} />
                                     </span>
                                   </div>
                                 </button>
                               ))}
                             </div>
-
-                            <p
-                              className="text-[10px] tracking-[0.12em] uppercase"
-                              style={{ color: palette.muted }}
-                            >
-                              TAP ANY ROW TO INSPECT FULL DOSSIER
-                            </p>
                           </div>
                         )}
 
-                        {/* 03 // STACK (Hardware Spec Table) */}
+                        {/* SKILLS */}
                         {activeTab === "stack" && (
-                          <div className="space-y-3">
-                            <div
-                              className="flex items-baseline justify-between border-b pb-2"
-                              style={{ borderColor: palette.border }}
+                          <div className="space-y-4">
+                            <h2
+                              className="text-[22px] leading-[1.15] font-bold tracking-[-0.03em]"
+                              style={{ textWrap: "balance" }}
                             >
-                              <h2 className="font-[family-name:var(--font-silkscreen)] text-sm">
-                                TECH MATRIX
-                              </h2>
-                              <span
-                                className="text-[10px] tracking-widest uppercase"
-                                style={{ color: palette.muted }}
-                              >
-                                {OS_SKILLS.length} GROUPS
-                              </span>
-                            </div>
+                              Skills
+                            </h2>
 
                             <div
-                              className="divide-y"
+                              className="divide-y border-t"
                               style={{ borderColor: palette.border }}
                             >
-                              {OS_SKILLS.map((group, idx) => (
+                              {OS_SKILLS.map((group) => (
                                 <section
                                   key={group.group}
-                                  className="py-3 first:pt-1"
+                                  className="py-4"
                                   style={{ borderColor: palette.border }}
                                 >
-                                  <div className="flex items-center justify-between">
-                                    <h3
-                                      className="text-[10px] font-semibold tracking-[0.14em] uppercase"
-                                      style={{ color: palette.accent }}
-                                    >
-                                      {String(idx + 1).padStart(2, "0")} {"//"} {group.group}
-                                    </h3>
-                                    <span
-                                      className="text-[10px] tabular-nums"
-                                      style={{ color: palette.muted }}
-                                    >
-                                      [{group.items.length}]
-                                    </span>
-                                  </div>
-                                  <p className="mt-1.5 text-[12.5px] leading-[1.65]">
+                                  <h3 className="text-[14px] font-semibold tracking-[-0.01em]">
+                                    {group.group}
+                                  </h3>
+                                  <p
+                                    className="mt-1.5 text-[14.5px] leading-[1.65]"
+                                    style={{
+                                      color: palette.secondary,
+                                      textWrap: "pretty",
+                                    }}
+                                  >
                                     {group.items.join(" · ")}
                                   </p>
                                 </section>
@@ -1095,20 +1195,20 @@ export function MobilePortfolioApp({ onShowCrt }: MobilePortfolioAppProps) {
                           </div>
                         )}
 
-                        {/* 04 // CV DOSSIER */}
+                        {/* RESUME */}
                         {activeTab === "cv" && (
-                          <div className="space-y-4">
+                          <div className="space-y-5">
                             <div
-                              className="flex items-center justify-between gap-2 border-b pb-3"
+                              className="flex items-center justify-between gap-3 border-b pb-4"
                               style={{ borderColor: palette.border }}
                             >
                               <div>
-                                <p className="font-[family-name:var(--font-silkscreen)] text-sm">
-                                  {OS_PROFILE.name}
-                                </p>
+                                <h2 className="text-[22px] leading-[1.15] font-bold tracking-[-0.03em]">
+                                  Resume
+                                </h2>
                                 <p
-                                  className="mt-0.5 text-[11px]"
-                                  style={{ color: palette.accent }}
+                                  className="mt-1 text-[13px]"
+                                  style={{ color: palette.muted }}
                                 >
                                   {OS_PROFILE.cgpa}
                                 </p>
@@ -1116,34 +1216,44 @@ export function MobilePortfolioApp({ onShowCrt }: MobilePortfolioAppProps) {
                               <button
                                 type="button"
                                 onClick={handleDownloadResume}
-                                className="min-h-10 shrink-0 cursor-pointer px-3 py-2 text-[10.5px] font-semibold tracking-wider uppercase transition-transform duration-100 active:scale-95"
+                                className="flex min-h-10 shrink-0 cursor-pointer items-center gap-1.5 rounded-sm px-3.5 py-2 text-[13px] font-semibold transition-transform duration-100 active:scale-95"
                                 style={{
                                   backgroundColor: palette.accent,
                                   color: palette.accentText,
                                 }}
                               >
-                                {downloadedCv ? "SAVED ✓" : "EXPORT .TXT"}
+                                {downloadedCv ? (
+                                  <>
+                                    <IconCheck size={14} />
+                                    <span>Saved</span>
+                                  </>
+                                ) : (
+                                  <>
+                                    <IconDownload size={14} />
+                                    <span>Download</span>
+                                  </>
+                                )}
                               </button>
                             </div>
 
-                            <section className="space-y-1">
-                              <p
-                                className="text-[10px] font-semibold tracking-[0.14em] uppercase"
-                                style={{ color: palette.accent }}
+                            <section className="space-y-1.5">
+                              <h3
+                                className="text-[13px] font-semibold"
+                                style={{ color: palette.muted }}
                               >
-                                01 // EDUCATION
-                              </p>
-                              <p className="text-[13px] font-medium">
+                                Education
+                              </h3>
+                              <p className="text-[16px] font-semibold tracking-[-0.015em]">
                                 {OS_PROFILE.degree}
                               </p>
                               <p
-                                className="text-xs"
-                                style={{ color: palette.muted }}
+                                className="text-[14px]"
+                                style={{ color: palette.secondary }}
                               >
                                 {OS_PROFILE.institution}
                               </p>
                               <p
-                                className="text-[11px]"
+                                className="text-[13.5px]"
                                 style={{ color: palette.muted }}
                               >
                                 HSC &amp; SSC: GPA 5.00 / 5.00
@@ -1151,182 +1261,199 @@ export function MobilePortfolioApp({ onShowCrt }: MobilePortfolioAppProps) {
                             </section>
 
                             <section
-                              className="space-y-2.5 border-t pt-3"
+                              className="space-y-3.5 border-t pt-4"
                               style={{ borderColor: palette.border }}
                             >
-                              <p
-                                className="text-[10px] font-semibold tracking-[0.14em] uppercase"
-                                style={{ color: palette.accent }}
+                              <h3
+                                className="text-[13px] font-semibold"
+                                style={{ color: palette.muted }}
                               >
-                                02 // EXPERIENCE
-                              </p>
+                                Experience
+                              </h3>
                               <div>
-                                <p className="text-[13px] font-medium">
-                                  Student Tutor, CSE110 · BRACU
-                                </p>
+                                <div className="flex items-baseline justify-between gap-2">
+                                  <p className="text-[15.5px] font-semibold tracking-[-0.015em]">
+                                    Student Tutor, CSE110
+                                  </p>
+                                  <span
+                                    className="shrink-0 font-[family-name:var(--font-ibm-plex-mono)] text-[11px] tabular-nums"
+                                    style={{ color: palette.muted }}
+                                  >
+                                    2025–2026
+                                  </span>
+                                </div>
                                 <p
-                                  className="text-[11px]"
-                                  style={{ color: palette.muted }}
+                                  className="mt-0.5 text-[14px] leading-[1.55]"
+                                  style={{ color: palette.secondary }}
                                 >
-                                  Summer 2025 – Summer 2026 · 40+ students/sem
-                                  in Java &amp; debugging
+                                  BRAC University. Mentored 40+ students per
+                                  semester in Java fundamentals, code reviews,
+                                  and live debugging.
                                 </p>
                               </div>
                               <div>
-                                <p className="text-[13px] font-medium">
+                                <p className="text-[15.5px] font-semibold tracking-[-0.015em]">
                                   Freelance Telegram Bot Developer
                                 </p>
                                 <p
-                                  className="text-[11px]"
-                                  style={{ color: palette.muted }}
+                                  className="mt-0.5 text-[14px] leading-[1.55]"
+                                  style={{ color: palette.secondary }}
                                 >
-                                  python-telegram-bot · Groq, Gemini, OpenAI,
-                                  DeepSeek APIs
+                                  Conversational workflows with
+                                  python-telegram-bot, Groq, Gemini, OpenAI, and
+                                  DeepSeek APIs.
                                 </p>
                               </div>
                             </section>
 
                             <section
-                              className="space-y-1.5 border-t pt-3"
+                              className="space-y-2 border-t pt-4"
                               style={{ borderColor: palette.border }}
                             >
-                              <p
-                                className="text-[10px] font-semibold tracking-[0.14em] uppercase"
-                                style={{ color: palette.accent }}
+                              <h3
+                                className="text-[13px] font-semibold"
+                                style={{ color: palette.muted }}
                               >
-                                03 // DISTINCTIONS
-                              </p>
-                              <ul className="space-y-1 text-[12px] leading-relaxed">
+                                Recognition
+                              </h3>
+                              <ul
+                                className="space-y-1.5 text-[14px] leading-[1.55]"
+                                style={{ color: palette.secondary }}
+                              >
                                 <li>
-                                  ▸ Thesis: Cattle Health MTL (Grade A+, 97/100)
+                                  Undergraduate thesis: Cattle Health MTL (Grade
+                                  A+, 97/100)
                                 </li>
                                 <li>
-                                  ▸ Co-author: BDBBQ (61,312 QA records, arXiv)
+                                  Co-author: BDBBQ bilingual benchmark (61,312
+                                  records, arXiv)
                                 </li>
                                 <li>
-                                  ▸ FusionBoard: Top 4 in CSE471 Showcase
+                                  FusionBoard: Top 4 in CSE471 Project Showcase
                                 </li>
                               </ul>
                             </section>
                           </div>
                         )}
 
-                        {/* 05 // PING + INLINE FIELD CONSOLE */}
+                        {/* CONTACT */}
                         {activeTab === "ping" && (
-                          <div className="space-y-3.5">
-                            {/* Primary Email Action */}
+                          <div className="space-y-5">
+                            <div>
+                              <h2
+                                className="text-[22px] leading-[1.15] font-bold tracking-[-0.03em]"
+                                style={{ textWrap: "balance" }}
+                              >
+                                Contact
+                              </h2>
+                              <p
+                                className="mt-1.5 text-[14.5px] leading-[1.55]"
+                                style={{ color: palette.secondary }}
+                              >
+                                Open to software engineering roles and select
+                                freelance builds.
+                              </p>
+                            </div>
+
+                            {/* Email Block */}
                             <div
-                              className="border p-3"
+                              className="rounded-sm border p-4"
                               style={{
                                 borderColor: palette.borderStrong,
                                 backgroundColor: palette.surface,
                               }}
                             >
-                              <p
-                                className="text-[10px] tracking-[0.14em] uppercase"
-                                style={{ color: palette.accent }}
-                              >
-                                DIRECT TRANSMISSION
-                              </p>
-                              <p className="mt-1 break-all text-[13px] font-medium">
+                              <p className="break-all text-[15px] font-semibold">
                                 {OS_PROFILE.email}
                               </p>
-                              <div className="mt-3 grid grid-cols-2 gap-2">
+                              <div className="mt-3.5 grid grid-cols-2 gap-2.5">
                                 <button
                                   type="button"
                                   onClick={handleCopyEmail}
-                                  className="min-h-10 cursor-pointer px-3 text-[11px] font-semibold tracking-wider uppercase transition-transform duration-100 active:scale-[0.97]"
+                                  className="flex min-h-10 cursor-pointer items-center justify-center gap-1.5 rounded-sm px-3 text-[13.5px] font-semibold transition-transform duration-100 active:scale-[0.97]"
                                   style={{
                                     backgroundColor: palette.accent,
                                     color: palette.accentText,
                                   }}
                                 >
-                                  <span
-                                    className="inline-block transition-[opacity,filter] duration-150"
-                                    style={{
-                                      filter: copiedEmail
-                                        ? "blur(0px)"
-                                        : "blur(0px)",
-                                    }}
-                                  >
-                                    {copiedEmail ? "COPIED ✓" : "COPY EMAIL"}
-                                  </span>
+                                  {copiedEmail ? (
+                                    <>
+                                      <IconCheck size={14} />
+                                      <span>Copied</span>
+                                    </>
+                                  ) : (
+                                    <span>Copy email</span>
+                                  )}
                                 </button>
                                 <a
                                   href={`mailto:${OS_PROFILE.email}`}
-                                  className="flex min-h-10 items-center justify-center border px-3 text-[11px] font-medium tracking-wider uppercase transition-transform duration-100 active:scale-[0.97]"
+                                  className="flex min-h-10 items-center justify-center gap-1.5 rounded-sm border px-3 text-[13.5px] font-medium transition-transform duration-100 active:scale-[0.97]"
                                   style={{
                                     borderColor: palette.borderStrong,
                                     color: palette.text,
                                   }}
                                 >
-                                  OPEN MAIL ↗
+                                  <span>Email</span>
+                                  <IconArrowUpRight size={14} />
                                 </a>
                               </div>
                             </div>
 
-                            {/* Channel Directory */}
+                            {/* Links */}
                             <div
                               className="divide-y border-y"
                               style={{ borderColor: palette.border }}
                             >
                               {[
                                 {
-                                  k: "GH",
                                   label: "GitHub",
                                   val: "Hasinish",
                                   href: OS_PROFILE.github,
                                 },
                                 {
-                                  k: "IN",
                                   label: "LinkedIn",
                                   val: "Hasin Ishrak",
                                   href: OS_PROFILE.linkedin,
                                 },
                                 {
-                                  k: "CF",
                                   label: "Codeforces",
                                   val: "Hasinish",
                                   href: OS_PROFILE.codeforces,
                                 },
                                 {
-                                  k: "LC",
                                   label: "LeetCode",
                                   val: "hasinishrak2015",
                                   href: OS_PROFILE.leetcode,
                                 },
                                 {
-                                  k: "IG",
                                   label: "Art Gallery",
                                   val: "@the_47_gallery",
                                   href: OS_PROFILE.art,
                                 },
                               ].map((link) => (
                                 <a
-                                  key={link.k}
+                                  key={link.label}
                                   href={link.href}
                                   target="_blank"
                                   rel="noopener noreferrer"
-                                  className="flex min-h-11 items-center justify-between py-2.5 text-xs transition-transform duration-100 active:scale-[0.985]"
+                                  className="flex min-h-12 items-center justify-between py-2.5 text-[14.5px] transition-transform duration-100 active:scale-[0.985]"
                                   style={{ borderColor: palette.border }}
                                 >
-                                  <div className="flex items-center gap-2.5">
-                                    <span
-                                      className="w-6 text-[10px] font-semibold"
-                                      style={{ color: palette.accent }}
-                                    >
-                                      {link.k}
-                                    </span>
-                                    <span>{link.label}</span>
-                                  </div>
-                                  <span style={{ color: palette.muted }}>
-                                    {link.val} ↗
+                                  <span className="font-medium">
+                                    {link.label}
+                                  </span>
+                                  <span
+                                    className="flex items-center gap-1.5 text-[13.5px]"
+                                    style={{ color: palette.muted }}
+                                  >
+                                    <span>{link.val}</span>
+                                    <IconArrowUpRight size={14} />
                                   </span>
                                 </a>
                               ))}
                             </div>
 
-                            {/* Interactive Field Terminal Toggle */}
+                            {/* Optional Mini Terminal (Mono used strictly for CLI!) */}
                             <div>
                               <button
                                 type="button"
@@ -1334,19 +1461,27 @@ export function MobilePortfolioApp({ onShowCrt }: MobilePortfolioAppProps) {
                                   playClick(false);
                                   setShowCli((v) => !v);
                                 }}
-                                className="flex min-h-10 w-full cursor-pointer items-center justify-between border px-3 text-[11px] tracking-wider uppercase transition-transform duration-100 active:scale-[0.985]"
+                                className="flex min-h-11 w-full cursor-pointer items-center justify-between rounded-sm border px-3.5 text-[13.5px] font-medium transition-transform duration-100 active:scale-[0.985]"
                                 style={{
                                   borderColor: palette.border,
-                                  color: palette.muted,
+                                  color: palette.secondary,
                                 }}
                               >
-                                <span>&gt;_ FIELD TERMINAL</span>
-                                <span>{showCli ? "HIDE" : "OPEN"}</span>
+                                <span className="flex items-center gap-2">
+                                  <IconTerminal size={14} />
+                                  <span>Terminal</span>
+                                </span>
+                                <span
+                                  className="text-[12px]"
+                                  style={{ color: palette.muted }}
+                                >
+                                  {showCli ? "Hide" : "Open"}
+                                </span>
                               </button>
 
                               {showCli && (
                                 <div
-                                  className="mt-2 border p-2.5 text-[11px]"
+                                  className="mt-2.5 rounded-sm border p-3 font-[family-name:var(--font-ibm-plex-mono)] text-[12px]"
                                   style={{
                                     borderColor: palette.borderStrong,
                                     backgroundColor: palette.surface,
@@ -1360,7 +1495,7 @@ export function MobilePortfolioApp({ onShowCrt }: MobilePortfolioAppProps) {
                                         style={{
                                           color: line.startsWith("$")
                                             ? palette.accent
-                                            : palette.text,
+                                            : palette.secondary,
                                         }}
                                       >
                                         {line}
@@ -1390,13 +1525,13 @@ export function MobilePortfolioApp({ onShowCrt }: MobilePortfolioAppProps) {
                                     />
                                     <button
                                       type="submit"
-                                      className="cursor-pointer px-2 py-1 text-[10px] font-semibold uppercase"
+                                      className="cursor-pointer rounded-sm px-2.5 py-1 text-[11px] font-semibold"
                                       style={{
                                         backgroundColor: palette.accent,
                                         color: palette.accentText,
                                       }}
                                     >
-                                      RUN
+                                      Run
                                     </button>
                                   </form>
                                 </div>
@@ -1408,10 +1543,10 @@ export function MobilePortfolioApp({ onShowCrt }: MobilePortfolioAppProps) {
                     </AnimatePresence>
                   </div>
 
-                  {/* In-CRT Drag-to-Dismiss Project Dossier Sheet */}
+                  {/* 1:1 Drag-to-Dismiss Project Sheet */}
                   <AnimatePresence>
                     {activeProject ? (
-                      <ProjectDossierSheet
+                      <ProjectDetailSheet
                         key={activeProject.id}
                         project={activeProject}
                         palette={palette}
@@ -1427,37 +1562,25 @@ export function MobilePortfolioApp({ onShowCrt }: MobilePortfolioAppProps) {
           </div>
         </div>
 
-        {/* LOWER HARDWARE CONTROL CHIN (Matches photographed CRT monitor controls!) */}
+        {/* LOWER HARDWARE CONTROL CHIN */}
         <div className="mt-2.5 flex shrink-0 flex-col gap-2 px-0.5">
-          {/* Row 1: Physical Monitor Chin (Brightness Switch + Hardware Badge + Green LED + Power Switch) */}
+          {/* Row 1: Physical Monitor Switches */}
           <div className="flex items-center justify-between px-1">
             <button
               type="button"
               onClick={cycleCrtMode}
-              aria-label={`Cycle display mode (current: ${palette.label})`}
-              className="crt-hw-btn flex h-9 min-w-[74px] cursor-pointer items-center justify-center gap-1.5 rounded-[5px] px-2.5 font-[family-name:var(--font-ibm-plex-mono)] text-[10px] font-semibold text-[#3f3728]"
+              aria-label={`Switch display mode (current: ${palette.label})`}
+              className="crt-hw-btn flex h-9 min-w-[76px] cursor-pointer items-center justify-center gap-1.5 rounded-[5px] px-2.5 font-[family-name:var(--font-archivo)] text-[11.5px] font-semibold text-[#3f3728]"
             >
-              <svg
-                width="13"
-                height="13"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                aria-hidden="true"
-              >
-                <circle cx="12" cy="12" r="4" />
-                <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
-              </svg>
+              <IconSun size={13} />
               <span>{palette.label}</span>
             </button>
 
-            <span className="font-[family-name:var(--font-ibm-plex-mono)] text-[9px] font-semibold tracking-[0.2em] text-[#6d6046] uppercase">
-              HASIN · OS
+            <span className="font-[family-name:var(--font-archivo)] text-[10px] font-semibold tracking-[0.16em] text-[#6d6046] uppercase">
+              Hasin OS
             </span>
 
             <div className="flex items-center gap-2.5">
-              {/* Glowing Phosphor Green Power LED */}
               <span
                 aria-hidden="true"
                 className="h-2.5 w-2.5 rounded-full transition-all duration-200"
@@ -1475,26 +1598,14 @@ export function MobilePortfolioApp({ onShowCrt }: MobilePortfolioAppProps) {
                 aria-pressed={isPoweredOn}
                 className="crt-hw-btn flex h-9 w-11 cursor-pointer items-center justify-center rounded-[5px] text-[#3a3224]"
               >
-                <svg
-                  width="14"
-                  height="14"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2.2"
-                  strokeLinecap="round"
-                  aria-hidden="true"
-                >
-                  <path d="M12 3v8" />
-                  <path d="M18.36 6.64a9 9 0 1 1-12.73 0" />
-                </svg>
+                <IconPower size={14} />
               </button>
             </div>
           </div>
 
-          {/* Row 2: Sculpted 90s Mechanical Keyboard Function Keycaps */}
+          {/* Row 2: Sculpted 90s Mechanical Keycaps */}
           <nav
-            aria-label="Hardware function keys"
+            aria-label="Primary navigation"
             className="grid grid-cols-5 gap-1.5 rounded-[10px] bg-[#bcae8e] p-1.5 shadow-[inset_0_2px_4px_rgba(62,50,26,0.38)]"
           >
             {TABS.map((tab, idx) => {
@@ -1508,12 +1619,11 @@ export function MobilePortfolioApp({ onShowCrt }: MobilePortfolioAppProps) {
                     if (!isPoweredOn) setIsPoweredOn(true);
                     switchToTab(idx);
                   }}
-                  className="crt-keycap relative flex min-h-[46px] cursor-pointer flex-col items-center justify-center rounded-[6px] px-1 py-1.5 text-center"
+                  className="crt-keycap relative flex min-h-[44px] cursor-pointer flex-col items-center justify-center rounded-[6px] px-1 py-1.5 text-center"
                 >
-                  {/* Embedded Keycap Indicator LED */}
                   <span
                     aria-hidden="true"
-                    className="mb-1 h-[4px] w-3 rounded-full transition-colors duration-150"
+                    className="mb-1.5 h-[4px] w-3.5 rounded-full transition-colors duration-150"
                     style={{
                       backgroundColor: isActive ? "#29c716" : "#a89b7e",
                       boxShadow: isActive
@@ -1521,10 +1631,7 @@ export function MobilePortfolioApp({ onShowCrt }: MobilePortfolioAppProps) {
                         : "inset 0 1px 1px rgba(0,0,0,0.28)",
                     }}
                   />
-                  <span className="font-[family-name:var(--font-ibm-plex-mono)] text-[8.5px] font-semibold tracking-wider text-[#6a5d43] tabular-nums">
-                    {tab.num}
-                  </span>
-                  <span className="mt-0.5 font-[family-name:var(--font-silkscreen)] text-[8.5px] leading-none tracking-tight text-[#2e281d]">
+                  <span className="font-[family-name:var(--font-archivo)] text-[11px] leading-none font-semibold tracking-[-0.01em] text-[#2e281d]">
                     {tab.label}
                   </span>
                 </button>

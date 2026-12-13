@@ -16,6 +16,11 @@ html {
   overscroll-behavior: none;
 }
 
+::selection {
+  background-color: #fdd403;
+  color: #0a0a0c;
+}
+
 html,
 body {
   margin: 0;
