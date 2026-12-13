@@ -7,6 +7,11 @@ import { useOsWindowManager } from "@/hooks/useOsWindowManager";
 import { RetroOsDesktop } from "@/components/os/RetroOsDesktop";
 import { MobilePortfolioApp } from "@/components/os/MobilePortfolioApp";
 import type { OsTheme } from "@/components/os/RetroWindow";
+import {
+  playHardwareSwitch,
+  playPowerSwitch,
+  playUiClick,
+} from "@/lib/crtSound";
 
 type ViewMode = "full" | "monitor" | "power" | "brightness";
 
@@ -137,8 +142,9 @@ export function RetroCrtScene() {
     powerTimersRef.current.forEach((id) => window.clearTimeout(id));
     powerTimersRef.current = [];
 
-    // 1. Show pressed physical button immediately
+    // 1. Show pressed physical button immediately + hardware sound
     setPowerPressed(true);
+    playPowerSwitch(!isPoweredOn);
 
     // 2. Toggle CRT screen + LED state mid-press
     const toggleId = window.setTimeout(() => {
@@ -164,9 +170,10 @@ export function RetroCrtScene() {
     }, 310);
 
     powerTimersRef.current = [toggleId, releaseId];
-  }, [reducedMotion]);
+  }, [isPoweredOn, reducedMotion]);
 
   const toggleOsTheme = useCallback(() => {
+    playHardwareSwitch();
     setOsTheme((prev) => (prev === "mono" ? "win98" : "mono"));
   }, []);
 
@@ -309,7 +316,10 @@ export function RetroCrtScene() {
             <button
               type="button"
               aria-label="Focus on CRT monitor"
-              onClick={() => setViewMode("monitor")}
+              onClick={() => {
+                playUiClick();
+                setViewMode("monitor");
+              }}
               className="absolute cursor-pointer rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black"
               style={{
                 left: "26.5%",
@@ -760,6 +770,7 @@ export function RetroCrtScene() {
         <button
           type="button"
           onClick={() => {
+            playUiClick();
             setPowerPressed(false);
             setBrightnessPressed(false);
             setViewMode("full");
@@ -774,7 +785,10 @@ export function RetroCrtScene() {
       {isMobilePortrait && forceCrtOnMobile && viewMode === "full" ? (
         <button
           type="button"
-          onClick={() => setForceCrtOnMobile(false)}
+          onClick={() => {
+            playHardwareSwitch();
+            setForceCrtOnMobile(false);
+          }}
           className="absolute bottom-4 left-1/2 z-20 -translate-x-1/2 rounded-full bg-black/85 px-4 py-2 font-[family-name:var(--font-ibm-plex-mono)] text-xs font-medium text-white shadow-lg backdrop-blur-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
         >
           Open Mobile OS

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { OS_PROFILE, OS_PROJECTS, OS_SKILLS, type OsAppId } from "@/data/osData";
+import { playUiClick } from "@/lib/crtSound";
 import type { OsTheme } from "../RetroWindow";
 
 export function AboutApp({ theme }: { theme: OsTheme }) {
@@ -46,7 +47,10 @@ export function ProjectsApp({ theme }: { theme: OsTheme }) {
             <button
               key={project.id}
               type="button"
-              onClick={() => setSelectedId(project.id)}
+              onClick={() => {
+                playUiClick();
+                setSelectedId(project.id);
+              }}
               className={`cursor-pointer border px-2 py-1 text-left text-[10px] transition-colors ${
                 w98
                   ? isSelected
@@ -172,37 +176,6 @@ export function SkillsApp({ theme }: { theme: OsTheme }) {
 export function ResumeApp({ theme }: { theme: OsTheme }) {
   const w98 = theme === "win98";
 
-  const handleDownloadTxt = () => {
-    const content = [
-      `${OS_PROFILE.name}`,
-      `${OS_PROFILE.location} | ${OS_PROFILE.email}`,
-      `GitHub: ${OS_PROFILE.github}`,
-      `LinkedIn: ${OS_PROFILE.linkedin}`,
-      "",
-      "EDUCATION",
-      `- ${OS_PROFILE.degree}, ${OS_PROFILE.institution}`,
-      `  ${OS_PROFILE.cgpa}`,
-      "- HSC (Science), Cumilla Victoria Govt. College (2021) — GPA 5.00/5.00",
-      "- SSC (Science), Cumilla Zilla School (2019) — GPA 5.00/5.00",
-      "",
-      "EXPERIENCE",
-      "- Student Tutor, CSE110 (Programming Language I) — BRAC University (Summer 2025 – Summer 2026)",
-      "  Mentored 40+ students/semester in Java, code reviews, and live debugging.",
-      "- Freelance Telegram Bot Developer (python-telegram-bot, Groq, Gemini, OpenAI, DeepSeek)",
-      "",
-      "SELECTED PROJECTS",
-      ...OS_PROJECTS.map((p) => `- ${p.name} (${p.year}) [${p.category}]: ${p.summary}`),
-    ].join("\n");
-
-    const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = "Hasin_Ishrak_Resume.txt";
-    a.click();
-    URL.revokeObjectURL(url);
-  };
-
   return (
     <div className="space-y-3">
       <div className={`flex flex-wrap items-center justify-between gap-2 border-b pb-2.5 ${w98 ? "border-[#c0c0c0]" : "border-[#3a3a3a]"}`}>
@@ -212,17 +185,18 @@ export function ResumeApp({ theme }: { theme: OsTheme }) {
           </p>
           <p className={`text-[10px] ${w98 ? "text-[#4a4a4a]" : "text-[#9a9a9a]"}`}>{OS_PROFILE.cgpa}</p>
         </div>
-        <button
-          type="button"
-          onClick={handleDownloadTxt}
+        <a
+          href="/Hasin_CV.pdf"
+          download="Hasin_CV.pdf"
+          onClick={() => playUiClick()}
           className={
             w98
               ? "cursor-pointer border border-t-[#ffffff] border-l-[#ffffff] border-r-[#404040] border-b-[#404040] bg-[#c0c0c0] px-2.5 py-1 text-[10px] font-medium text-[#000000] hover:bg-[#d4d0c8]"
               : "cursor-pointer border border-[#f2f2f2] bg-[#f2f2f2] px-2.5 py-1 text-[10px] font-medium text-[#0d0d0d] hover:bg-white"
           }
         >
-          [Download .TXT]
-        </button>
+          [Download Hasin_CV.pdf]
+        </a>
       </div>
 
       <div>

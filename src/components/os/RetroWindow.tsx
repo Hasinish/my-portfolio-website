@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, type ReactNode } from "react";
+import { playUiClick } from "@/lib/crtSound";
 
 export type OsTheme = "mono" | "win98";
 
@@ -148,6 +149,7 @@ export function RetroWindow({
             type="button"
             onClick={(e) => {
               e.stopPropagation();
+              playUiClick();
               onMinimize();
             }}
             aria-label={`Minimize ${title}`}
@@ -163,6 +165,7 @@ export function RetroWindow({
             type="button"
             onClick={(e) => {
               e.stopPropagation();
+              playUiClick();
               onClose();
             }}
             aria-label={`Close ${title}`}

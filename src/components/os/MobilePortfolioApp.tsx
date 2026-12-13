@@ -15,6 +15,12 @@ import {
   type OsProject,
 } from "@/data/osData";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
+import {
+  playHardwareSwitch,
+  playKeyClick,
+  playPowerSwitch,
+  playUiClick,
+} from "@/lib/crtSound";
 
 type MobileTabId = "about" | "work" | "stack" | "cv" | "ping";
 type CrtMode = "mono" | "phosphor" | "paper";
@@ -272,52 +278,7 @@ function IconPower({ size = 14 }: { size?: number }) {
   );
 }
 
-// Synthesized mechanical switch impulse click (no external audio files)
-function useMechanicalClick() {
-  const ctxRef = useRef<AudioContext | null>(null);
-
-  return useCallback((heavy = false) => {
-    try {
-      const AC =
-        window.AudioContext ||
-        (window as unknown as { webkitAudioContext?: typeof AudioContext })
-          .webkitAudioContext;
-      if (!AC) return;
-      if (!ctxRef.current) {
-        ctxRef.current = new AC();
-      }
-      const ctx = ctxRef.current;
-      if (ctx.state === "suspended") {
-        void ctx.resume();
-      }
-      const now = ctx.currentTime;
-      const duration = heavy ? 0.022 : 0.011;
-      const sampleCount = Math.floor(ctx.sampleRate * duration);
-      const buffer = ctx.createBuffer(1, sampleCount, ctx.sampleRate);
-      const data = buffer.getChannelData(0);
-      for (let i = 0; i < sampleCount; i += 1) {
-        const env = Math.pow(1 - i / sampleCount, heavy ? 2.4 : 3.5);
-        data[i] = (Math.random() * 2 - 1) * env;
-      }
-
-      const source = ctx.createBufferSource();
-      source.buffer = buffer;
-
-      const filter = ctx.createBiquadFilter();
-      filter.type = "bandpass";
-      filter.frequency.value = heavy ? 820 : 1850;
-      filter.Q.value = heavy ? 1.4 : 2.2;
-
-      const gain = ctx.createGain();
-      gain.gain.setValueAtTime(heavy ? 0.14 : 0.075, now);
-
-      source.connect(filter).connect(gain).connect(ctx.destination);
-      source.start(now);
-    } catch {
-      // Audio unavailable or blocked
-    }
-  }, []);
-}
+/* Sound helpers imported from @/lib/crtSound */
 
 interface ProjectSheetProps {
   project: OsProject;
@@ -563,7 +524,6 @@ interface MobilePortfolioAppProps {
 
 export function MobilePortfolioApp({ onShowCrt }: MobilePortfolioAppProps) {
   const reducedMotion = useReducedMotion();
-  const playClick = useMechanicalClick();
 
   const [tabIndex, setTabIndex] = useState(0);
   const [direction, setDirection] = useState(1);
@@ -620,16 +580,16 @@ export function MobilePortfolioApp({ onShowCrt }: MobilePortfolioAppProps) {
       if (nextIndex < 0 || nextIndex >= TABS.length || nextIndex === tabIndex) {
         return;
       }
-      playClick(false);
+      playKeyClick();
       setActiveProject(null);
       setDirection(nextIndex > tabIndex ? 1 : -1);
       setTabIndex(nextIndex);
     },
-    [tabIndex, playClick]
+    [tabIndex]
   );
 
   const cycleCrtMode = useCallback(() => {
-    playClick(true);
+    playHardwareSwitch();
     if (!isPoweredOn) {
       setIsPoweredOn(true);
     }
@@ -644,16 +604,16 @@ export function MobilePortfolioApp({ onShowCrt }: MobilePortfolioAppProps) {
     setCrtMode((prev) =>
       prev === "mono" ? "phosphor" : prev === "phosphor" ? "paper" : "mono"
     );
-  }, [isPoweredOn, playClick]);
+  }, [isPoweredOn]);
 
   const togglePower = useCallback(() => {
-    playClick(true);
+    playPowerSwitch(!isPoweredOn);
     setActiveProject(null);
     setIsPoweredOn((prev) => !prev);
-  }, [playClick]);
+  }, [isPoweredOn]);
 
   const handleCopyEmail = useCallback(async () => {
-    playClick(false);
+    playUiClick();
     try {
       await navigator.clipboard.writeText(OS_PROFILE.email);
       setCopiedEmail(true);
@@ -661,49 +621,19 @@ export function MobilePortfolioApp({ onShowCrt }: MobilePortfolioAppProps) {
     } catch {
       window.location.href = `mailto:${OS_PROFILE.email}`;
     }
-  }, [playClick]);
+  }, []);
 
   const handleDownloadResume = useCallback(() => {
-    playClick(true);
-    const content = [
-      `${OS_PROFILE.name}`,
-      `${OS_PROFILE.location} | ${OS_PROFILE.email}`,
-      `GitHub: ${OS_PROFILE.github}`,
-      `LinkedIn: ${OS_PROFILE.linkedin}`,
-      "",
-      "EDUCATION",
-      `- ${OS_PROFILE.degree}, ${OS_PROFILE.institution}`,
-      `  ${OS_PROFILE.cgpa}`,
-      "- HSC (Science), Cumilla Victoria Govt. College (2021) — GPA 5.00/5.00",
-      "- SSC (Science), Cumilla Zilla School (2019) — GPA 5.00/5.00",
-      "",
-      "EXPERIENCE",
-      "- Student Tutor, CSE110 (Programming Language I) — BRAC University (Summer 2025 – Summer 2026)",
-      "  Mentored 40+ students/semester in Java, code reviews, and live debugging.",
-      "- Freelance Telegram Bot Developer (python-telegram-bot, Groq, Gemini, OpenAI, DeepSeek)",
-      "",
-      "SELECTED PROJECTS",
-      ...OS_PROJECTS.map(
-        (p) => `- ${p.name} (${p.year}) [${p.category}]: ${p.summary}`
-      ),
-    ].join("\n");
-
-    const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = "Hasin_Ishrak_Resume.txt";
-    a.click();
-    URL.revokeObjectURL(url);
+    playUiClick();
     setDownloadedCv(true);
     window.setTimeout(() => setDownloadedCv(false), 1800);
-  }, [playClick]);
+  }, []);
 
   const handleCliSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     const cmd = cliInput.trim().toLowerCase();
     if (!cmd) return;
-    playClick(false);
+    playUiClick();
     setCliInput("");
 
     if (cmd === "clear") {
@@ -823,7 +753,7 @@ export function MobilePortfolioApp({ onShowCrt }: MobilePortfolioAppProps) {
           <button
             type="button"
             onClick={() => {
-              playClick(true);
+              playHardwareSwitch();
               onShowCrt();
             }}
             className="crt-hw-btn flex h-7 cursor-pointer items-center gap-1 rounded-[5px] px-2.5 font-[family-name:var(--font-archivo)] text-[11px] font-semibold text-[#3e3627]"
@@ -1082,7 +1012,7 @@ export function MobilePortfolioApp({ onShowCrt }: MobilePortfolioAppProps) {
                                     key={f.id}
                                     type="button"
                                     onClick={() => {
-                                      playClick(false);
+                                      playUiClick();
                                       setWorkFilter(f.id);
                                     }}
                                     className="shrink-0 cursor-pointer rounded-sm border px-3 py-1.5 text-[12.5px] font-medium transition-transform duration-100 active:scale-95"
@@ -1114,7 +1044,7 @@ export function MobilePortfolioApp({ onShowCrt }: MobilePortfolioAppProps) {
                                   key={project.id}
                                   type="button"
                                   onClick={() => {
-                                    playClick(false);
+                                    playUiClick();
                                     setActiveProject(project);
                                   }}
                                   className="flex w-full cursor-pointer items-start justify-between gap-3 py-4 text-left transition-transform duration-100 active:scale-[0.985]"
@@ -1213,8 +1143,9 @@ export function MobilePortfolioApp({ onShowCrt }: MobilePortfolioAppProps) {
                                   {OS_PROFILE.cgpa}
                                 </p>
                               </div>
-                              <button
-                                type="button"
+                              <a
+                                href="/Hasin_CV.pdf"
+                                download="Hasin_CV.pdf"
                                 onClick={handleDownloadResume}
                                 className="flex min-h-10 shrink-0 cursor-pointer items-center gap-1.5 rounded-sm px-3.5 py-2 text-[13px] font-semibold transition-transform duration-100 active:scale-95"
                                 style={{
@@ -1230,10 +1161,10 @@ export function MobilePortfolioApp({ onShowCrt }: MobilePortfolioAppProps) {
                                 ) : (
                                   <>
                                     <IconDownload size={14} />
-                                    <span>Download</span>
+                                    <span>Hasin_CV.pdf</span>
                                   </>
                                 )}
-                              </button>
+                              </a>
                             </div>
 
                             <section className="space-y-1.5">
@@ -1458,7 +1389,7 @@ export function MobilePortfolioApp({ onShowCrt }: MobilePortfolioAppProps) {
                               <button
                                 type="button"
                                 onClick={() => {
-                                  playClick(false);
+                                  playUiClick();
                                   setShowCli((v) => !v);
                                 }}
                                 className="flex min-h-11 w-full cursor-pointer items-center justify-between rounded-sm border px-3.5 text-[13.5px] font-medium transition-transform duration-100 active:scale-[0.985]"
@@ -1552,7 +1483,7 @@ export function MobilePortfolioApp({ onShowCrt }: MobilePortfolioAppProps) {
                         palette={palette}
                         reducedMotion={reducedMotion}
                         onClose={() => setActiveProject(null)}
-                        onClickSound={() => playClick(false)}
+                        onClickSound={playUiClick}
                       />
                     ) : null}
                   </AnimatePresence>

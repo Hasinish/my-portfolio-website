@@ -5,6 +5,7 @@ import { motion } from "framer-motion";
 import { DESKTOP_APPS, type OsWindowManager } from "@/hooks/useOsWindowManager";
 import { PixelIcon } from "./PixelIcons";
 import { RetroWindow, type OsTheme } from "./RetroWindow";
+import { playKeyClick, playUiClick } from "@/lib/crtSound";
 import {
   AboutApp,
   ContactApp,
@@ -120,7 +121,11 @@ export function RetroOsDesktop({
               <button
                 key={app.id}
                 type="button"
-                onClick={() => interactive && openOrFocusApp(app.id)}
+                onClick={() => {
+                  if (!interactive) return;
+                  playUiClick();
+                  openOrFocusApp(app.id);
+                }}
                 className={`group flex w-16 cursor-pointer flex-col items-center gap-1 p-1 text-center focus-visible:outline-1 focus-visible:outline-white ${
                   isSelected ? "text-white" : "text-[#e5e5e5]"
                 }`}
@@ -211,7 +216,10 @@ export function RetroOsDesktop({
           {interactive && onToggleTheme ? (
             <button
               type="button"
-              onClick={onToggleTheme}
+              onClick={() => {
+                playKeyClick();
+                onToggleTheme();
+              }}
               className={`shrink-0 cursor-pointer border px-1.5 py-0.5 font-[family-name:var(--font-ibm-plex-mono)] text-[9px] ${
                 isWin98
                   ? "border-t-[#ffffff] border-l-[#ffffff] border-r-[#404040] border-b-[#404040] bg-[#c0c0c0] text-[#000000] hover:bg-[#d4d0c8]"
@@ -225,7 +233,10 @@ export function RetroOsDesktop({
           {interactive && onExitMonitor ? (
             <button
               type="button"
-              onClick={onExitMonitor}
+              onClick={() => {
+                playKeyClick();
+                onExitMonitor();
+              }}
               className={`shrink-0 cursor-pointer border px-1.5 py-0.5 font-[family-name:var(--font-ibm-plex-mono)] text-[9px] ${
                 isWin98
                   ? "border-t-[#ffffff] border-l-[#ffffff] border-r-[#404040] border-b-[#404040] bg-[#c0c0c0] text-[#000000] hover:bg-[#d4d0c8]"
@@ -242,7 +253,11 @@ export function RetroOsDesktop({
               <button
                 key={win.id}
                 type="button"
-                onClick={() => interactive && openOrFocusApp(win.id)}
+                onClick={() => {
+                  if (!interactive) return;
+                  playKeyClick();
+                  openOrFocusApp(win.id);
+                }}
                 className={`hidden shrink-0 cursor-pointer border px-2 py-0.5 font-[family-name:var(--font-ibm-plex-mono)] text-[9px] sm:inline-block ${
                   isWin98
                     ? activeTask
